@@ -1,0 +1,57 @@
+"use client";
+
+import { useTheme } from "@/lib/theme/useTheme";
+import { Icon } from "./Icon";
+
+/** Bouton jour / nuit : bascule directement vers l'autre mode. */
+export function ThemeToggle({ className = "" }) {
+  const { resolved, setPreference } = useTheme();
+  const dark = resolved === "dark";
+  const label = dark ? "Passer en mode clair" : "Passer en mode sombre";
+  return (
+    <button
+      type="button"
+      onClick={() => setPreference(dark ? "light" : "dark")}
+      aria-label={label}
+      title={label}
+      className={`flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface hover:text-ink ${className}`}
+    >
+      {/* Avant hydratation, on ne connaît pas le thème : les deux icônes, une seule visible par CSS. */}
+      <Icon name="moon" className="h-[18px] w-[18px] dark:hidden" />
+      <Icon name="sun" className="hidden h-[18px] w-[18px] dark:block" />
+    </button>
+  );
+}
+
+const OPTIONS = [
+  { value: "light", label: "Clair", icon: "sun" },
+  { value: "dark", label: "Sombre", icon: "moon" },
+  { value: "system", label: "Auto", icon: "monitor" },
+];
+
+/** Choix complet (menu du compte) : clair, sombre ou selon l'appareil. */
+export function ThemeChoice() {
+  const { preference, setPreference } = useTheme();
+  return (
+    <div role="radiogroup" aria-label="Apparence" className="grid grid-cols-3 gap-1 rounded-lg bg-surface p-1">
+      {OPTIONS.map((o) => {
+        const active = preference === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => setPreference(o.value)}
+            className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-xs transition-colors ${
+              active ? "bg-panel font-medium text-ink shadow-[var(--shadow-pill)]" : "text-muted hover:text-ink"
+            }`}
+          >
+            <Icon name={o.icon} className="h-3.5 w-3.5" />
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

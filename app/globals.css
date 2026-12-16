@@ -1,26 +1,108 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Mode sombre : classe .dark posée sur <html> (choix de l'agent ou réglage du système). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Charte tirée du logo officiel de la CCAIMAG (public/marque/).
+   Vert du logo #35CC20 = brand-500 : accents visuels (page active, focus, pastilles).
+   Il est trop clair pour porter du texte blanc ou servir de texte : boutons et liens
+   utilisent brand-700 (#218014, contraste 5,1:1 sur blanc). */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #f0fbee;
+  --color-brand-100: #ddf7d9;
+  --color-brand-200: #baefb3;
+  --color-brand-300: #85e378;
+  --color-brand-400: #4de039;
+  --color-brand-500: #35cc20;
+  --color-brand-600: #299f19;
+  --color-brand-700: #218014;
+  --color-brand-800: #1a6510;
+  --color-brand-900: #134b0c;
+
+  /* Neutres : encre de la roue dentée, gris tirant sur le vert-gris du logo (#6D907B) */
+  --color-ink: #0f1720;
+  --color-muted: #5b6b62;
+  --color-sage: #6d907b;
+  --color-line: #e5e8e6;
+  --color-surface: #f5f7f6;
+  --color-canvas: #eceeed;
+
+  /* Fond des panneaux, cartes, champs (blanc en mode clair) */
+  --color-panel: #ffffff;
+  /* Bouton principal : fond et texte */
+  --color-accent: #218014;
+  --color-accent-hover: #1a6510;
+  --color-on-accent: #ffffff;
+
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-success-line: #bbf7d0;
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-warning-line: #fde68a;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-danger-line: #fecaca;
+
+  --shadow-pill: 0 1px 2px rgb(16 24 40 / 0.06), 0 0 0 1px rgb(16 24 40 / 0.04);
+  --shadow-panel: 0 1px 3px rgb(16 24 40 / 0.05), 0 8px 24px -12px rgb(16 24 40 / 0.08);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Mode sombre : mêmes noms de couleurs, valeurs inversées. Le vert du logo reste l'accent ;
+   la gamme brand s'inverse (fonds teintés sombres, textes verts clairs). */
+html.dark {
+  color-scheme: dark;
+  --color-brand-50: #12240f;
+  --color-brand-100: #183317;
+  --color-brand-200: #1f4a19;
+  --color-brand-300: #2c6e22;
+  --color-brand-400: #3fa82c;
+  --color-brand-600: #4de039;
+  --color-brand-700: #6fe35c;
+  --color-brand-800: #95ec87;
+  --color-brand-900: #c4f5bb;
+
+  --color-ink: #e8ecea;
+  --color-muted: #9aa8a0;
+  --color-sage: #8fb19c;
+  --color-line: #2a3130;
+  --color-surface: #1c2224;
+  --color-canvas: #0e1214;
+  --color-panel: #151a1c;
+
+  --color-accent: #35cc20;
+  --color-accent-hover: #4de039;
+  --color-on-accent: #0b1a08;
+
+  --color-success: #4ade80;
+  --color-success-soft: #0f2a1a;
+  --color-success-line: #1d4d30;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #2a2110;
+  --color-warning-line: #4d3b14;
+  --color-danger: #f87171;
+  --color-danger-soft: #2c1414;
+  --color-danger-line: #5a2323;
+
+  --shadow-pill: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-panel: 0 1px 3px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Focus visible et cohérent pour la navigation au clavier */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
 }
