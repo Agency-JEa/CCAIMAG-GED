@@ -61,8 +61,8 @@ export default function ConnexionPage({ searchParams }) {
   }
   return (
     <>
-      <h1 className="text-[22px] font-semibold tracking-tight text-ink">Connexion</h1>
-      <p className="mb-6 mt-1 text-sm text-muted">Identifiez-vous avec votre compte professionnel.</p>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">Connexion</h1>
+      <p className="mb-6 mt-1.5 text-sm text-muted">Identifiez-vous avec votre compte professionnel.</p>
       <Suspense fallback={<SignInForm next="" />}>
         <SignIn searchParams={searchParams} />
       </Suspense>
