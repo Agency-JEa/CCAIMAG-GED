@@ -1,5 +1,86 @@
 # Journal des modifications
 
+## 2026-12-19 : Phase 9, préparation de la mise en ligne
+
+- `Dockerfile` de l'application (Next.js en mode autonome, Node 24, utilisateur non administrateur) et `docker/extraction/Dockerfile` du programme de lecture ; `docker-compose.yml` pour simuler la production en local (port 3011), conteneurs en lecture seule et sans privilèges.
+- `/sante` : contrôle de santé public, sans donnée (application, authentification, API).
+- En-têtes de sécurité sur toutes les réponses ; la route des fichiers garde sa politique propre (`sandbox` hors PDF).
+- Contrôle de la configuration (`lib/env.js`) à la construction et au démarrage : clé secrète exposée, variable manquante, http hors poste local.
+- `npm run sauvegarde` : rôles, schéma et données (`supabase db dump`), fichiers du stockage, inventaire et empreintes SHA-256, contrôle des empreintes des versions.
+- `npm run restauration:test` : restauration sur un projet Supabase jetable (ports 564xx) puis contrôles ; premier test réussi (1 077 lignes, 13 fichiers, schéma identique, protections présentes).
+- Constat : le dump de schéma omet les règles d'accès aux fichiers et les déclencheurs sur les comptes ; la restauration repart des migrations.
+- Documentation : `docs/exploitation.md`, `docs/guide-utilisateur.md`.
+- Relecture de sécurité indépendante (0 critique, 1 élevé, 3 moyens, 4 faibles), corrigée : test de restauration d'une sauvegarde de production réservé à un poste isolé, sauvegarde altérée jamais chargée, relais local coupé par défaut et interdit en https, fichiers de sauvegarde privés et mot de passe masqué, conteneurs sans privilèges, `object-src 'none'`, contrôle à la construction.
+
+## 2026-12-19 : Phase 8, archives, conservation et texte des fichiers
+
+- Règles de conservation (`/archives/regles`) par rubrique ou par type : durée, point de départ (enregistrement, date du document, clôture), sort final (élimination, tri, conservation définitive), fondement. Priorité au type, puis à la sous-rubrique, puis à la rubrique. 10 règles proposées, toutes marquées « Proposition non validée » en attendant la Chambre.
+- Archives (`/archives`) : documents à verser (lieu du dossier papier), archivés, échéances, revues, gels, registre des éliminations ; carte Conservation sur chaque document (règle, échéance, gel, versement, revue, texte lu).
+- Gel pour litige motivé ; un gel bloque toute élimination et annule les validations déjà données.
+- Aucune élimination automatique : chaque jour la base ouvre seulement les revues échues et prévient les décideurs. Élimination après deux validations par deux personnes distinctes, puis geste séparé et confirmé. La fiche reste au registre, fichiers et texte effacés.
+- Export vers un SAE : paquet ZIP BagIt (RFC 8493) avec inventaire, fiches, fichiers et empreintes SHA-256 revérifiées ; inscrit au registre.
+- Texte des fichiers : programme `npm run extraction` (PDF avec texte, Word, Excel, PowerPoint, OpenDocument ; OCR des scans en français et en anglais par Tesseract 5.3, dans un conteneur Docker `ccaimag-ocr`). La recherche de la GED trouve les mots du texte, seulement pour qui peut lire le fichier.
+- Relecture de sécurité indépendante (0 critique, 0 élevé, 3 moyens, 5 faibles), corrigée (migration `20261222000200_corrections_revue_conservation.sql`) :
+  - l'élimination est réservée avant l'effacement des fichiers, un gel posé ensuite est refusé ;
+  - qui lève le gel posé par une autre personne ne valide pas l'élimination ;
+  - le texte d'un fichier éliminé ne peut plus être réécrit par la lecture en cours ;
+  - notifications des revues comptées par destinataire (service et habilitation) ;
+  - export SAE : il faut aussi pouvoir lire le fichier ; export en POST depuis l'application seulement ;
+  - `confirm_destruction` fermé aux visiteurs ; plus de TRUNCATE sur le registre pour la clé de service.
+- Tests pgTAP : 370 (47 nouveaux) ; tests unitaires : 17.
+
+## 2026-12-19 : Phase 7, administration et tableau de bord
+
+- Administration (`/administration`), une page par sujet, chacune visible selon ses droits :
+  - agents : liste paginée, recherche, filtres (actifs, désactivés, service) ; invitation par e-mail avec service principal et premier rôle ; fiche (identité, services, rôles limités ou non à un service, habilitation, activation) ;
+  - services : création, modification, responsable, rattachement, désactivation ;
+  - rôles : matrice des droits par rôle et portée, création de rôles ; rôles système verrouillés ;
+  - circuits : libellé et délai de chaque étape (ordre et titulaires restent fixés par la Chambre) ;
+  - paramètres : nom et sigle de l'organisation, heure d'échéance, délai d'alerte, jours fériés par année ; séries de numéros et niveaux en lecture ;
+  - journal d'audit : recherche, filtres (objet, agent, période), avant et après de chaque modification, plafonné par l'habilitation.
+- Nouveau droit `admin.clearances` (habilitations), proposé pour la Direction générale ; l'administration technique ne fixe plus les habilitations.
+- Anti-élévation en base : on n'attribue ni ne compose un rôle portant un droit d'administration qu'on n'a pas ; jamais sur soi (compte, services, habilitation) ; une habilitation ne se fixe pas au-dessus de la sienne.
+- Tableau de bord par profil : période (7 jours à 12 mois) et, pour la Direction générale, filtre par service ; tâches à traiter et retards, documents, courriers reçus et envoyés, certificats (demandés, délivrés, remis, rejetés, délai moyen), graphiques par jour ou par mois, activité par service, types de documents les plus enregistrés. Tout est calculé avec les droits de l'agent (`dashboard_stats`).
+- Mon compte affiche aussi les autres services et les rôles.
+- Dépôts abandonnés : chaque heure, une version en attente depuis plus de 24 h est refusée et un brouillon vide est annulé (rien n'est supprimé).
+- Relecture de sécurité (faite en interne, l'agent de relecture ayant été interrompu), corrigée (migration `20261221000200_corrections_revue_administration.sql`) :
+  - l'administration technique ne désactive plus, ne renomme plus et ne retire plus les rôles d'un compte qui détient des droits d'administration qu'elle n'a pas (Direction générale) ;
+  - la recherche d'agents neutralise parenthèses et guillemets.
+- Test des certificats rendu indépendant de la date du jour.
+- Tests pgTAP : 323 (36 nouveaux) ; tests unitaires : 13.
+
+## 2026-12-18 : Phase 6, certificats d'origine
+
+- Interface : apparence native des listes déroulantes, dates, champs de recherche, cases à cocher et boutons de fichier neutralisée dans toute l'application (Safari et WebKit compris), au style du site en clair et en sombre ; infobulle sur chaque bouton à icône seule et sur les options qui le demandent.
+- Demande de certificat d'origine (`/certificats/nouvelle`, aussi depuis la fiche d'une entreprise) : demande signée, pièces jointes (nature devinée d'après le nom du fichier), entreprise demandeuse (exportateur prérempli), destinataire, pays, transport, facture, marchandises (1 à 50 lignes, code SH contrôlé), observations. Type, classement 310 et service instructeur déduits.
+- Circuit proposé `certificat_origine` : instruction, visa du chef de service, signature de la Direction générale (numéro `CO-AAAA-NNNNNN` attribué par la base à la signature), remise au demandeur (date et personne, préremplie avec le représentant légal). Rejet motivé à chaque étape. Détail dans `docs/workflows.md`.
+- Liste `/certificats` paginée : recherche sans accents (numéro, entreprise, numéro consulaire, destination), filtres (en cours, en retard, délivrés, rejetés), étape et titulaire.
+- Fiche du certificat sur la page du document : entreprise telle qu'au dépôt, marchandises, signature, remise, pièces (ajout et retrait pendant l'instruction).
+- Relecture de sécurité indépendante, corrigée (migration `20261220000200_corrections_revue_certificats.sql`) :
+  - une pièce doit être enregistrée, de type pièce justificative, pas plus confidentielle que la demande, et se fige avec elle (plus de renommage, d'annulation ni de nouvelle version après l'instruction) ; ceux qui visent et signent la lisent ;
+  - le droit « métadonnées seules » ne donne plus le contenu de la demande ni la copie de l'entreprise ;
+  - une demande ne se greffe que sur un document de son type, jamais sur un courrier, et inversement ;
+  - remise antérieure à la délivrance refusée ; marchandises limitées aux champs prévus ; nature de pièce active exigée ; copie de l'entreprise faite avec les droits de l'agent.
+- Tests pgTAP : 287 (43 nouveaux) ; tests de validation des demandes (`npm test`).
+
+## 2026-12-18 : Phase 5, courrier et circuits de validation
+
+- Courrier entrant : enregistrement par le bureau du courrier (lettre numérisée, expéditeur, sa référence, date et mode de réception, priorité, réponse attendue, entreprise), numéro `CE-AAAA-NNNNNN` attribué par la base au contrôle du fichier, circuit démarré au même moment.
+- Courrier sortant : préparation par le service, préremplie depuis le courrier reçu (« Préparer la réponse » : destinataire, objet, service, classement, niveau), numéro `CS-AAAA-NNNNNN`, lien de réponse, signature (signataire et heure) et envoi (date, mode) enregistrés par le circuit.
+- Moteur de circuits générique piloté par des données et versionné ; une seule fonction fait avancer un dossier et revérifie tout (titulaire, droit, motif, habilitation, choix).
+- Deux circuits proposés : courrier entrant (DG, chef de service, agent, visa) et courrier sortant (rédaction, visa, signature DG, envoi). Détail dans `docs/workflows.md`.
+- Boîte de tâches (`/taches`), prise en charge d'une tâche de file, annotation, observation, retour pour correction avec motif.
+- Échéances en jours ouvrés (week-ends et jours fériés exclus, 17 h, heure de Libreville), alertes « échéance proche » et « en retard » toutes les 15 minutes.
+- Notifications avec cloche en temps réel ; listes du courrier entrant et sortant paginées, recherche et filtres (en cours, en retard, terminé, priorité).
+- Accès par le circuit : l'agent à qui un dossier est confié le lit, toujours plafonné par son habilitation.
+- Relecture de sécurité indépendante, corrigée (migration `20261219000200_corrections_revue_courrier.sql`) :
+  - l'étape de traitement ou de rédaction ne permet plus de baisser le niveau de confidentialité ni de changer le service du dossier ; le service ne change que par le circuit ;
+  - une fois le circuit démarré, l'auteur (bureau du courrier) ne retouche plus le courrier ; un fichier ne change qu'à l'étape de rédaction ou de traitement (pas entre le visa et la signature) ;
+  - l'accès donné par un dossier déjà tenu cesse quand l'agent perd son rôle ;
+  - une notification ne montre ni intitulé ni motif à qui n'est pas habilité ; un relèvement de niveau les efface des notifications déjà envoyées ;
+  - calcul des jours ouvrés borné et réservé au moteur.
+- Tests pgTAP : 244 (67 nouveaux).
+
 ## 2026-12-18 : Phase 4, gestion documentaire
 
 - Plan de classement administrable sans code : 9 catégories, 29 sous-catégories (proposition), service proposé par défaut, ordre, désactivation sans toucher aux documents déjà classés. Codes figés après création.
@@ -17,7 +98,15 @@
 - Onglet Documents de la fiche entreprise relié : documents rattachés visibles selon les droits, ajout direct préclassé en 200 Ressortissants.
 - Points de la relecture de la phase 2 traités : le journal d'audit porte le niveau de confidentialité de ce qu'il décrit et chacun n'y lit que ce que son habilitation permet ; l'auteur d'un document est fixé par la base.
 - Correction de `private.can_on` (phase 2) : un droit limité à un service ne s'étend plus aux propres documents de l'agent dans un autre service (migration `20261218000200_portee_own.sql`).
-- Tests pgTAP : 164 (44 nouveaux). Tests des formats : `npm test`.
+- Relecture de sécurité indépendante, corrigée (migration `20261218000300_corrections_revue_ged.sql`) :
+  - plus aucune lecture directe du stockage par les agents : un fichier n'est servi qu'après le contrôle de la base, qui journalise l'accès (avant, un lecteur pouvait télécharger sans trace ou se créer une adresse signée de longue durée) ;
+  - deux contrôles simultanés du même fichier ne peuvent plus effacer une version déjà validée ;
+  - une réservation faite avant l'enregistrement ne peut plus remplacer le fichier d'un document enregistré, le droit d'ajout est revérifié avec la session de l'agent ;
+  - l'historique d'un document respecte le niveau de confidentialité de chaque ligne du journal ;
+  - plafonds de 20 brouillons et 20 dépôts en attente par agent, dépôts d'un brouillon abandonné refusés et retirés ;
+  - l'auteur d'un document perd l'accès s'il n'a plus aucun droit documentaire ;
+  - fichier lu en flux par le serveur (taille contrôlée pendant la lecture, sans tout charger en mémoire), adresse et version vérifiées ensemble, en-têtes de protection supplémentaires.
+- Tests pgTAP : 177 (57 nouveaux). Tests des formats : `npm test`.
 
 ## 2026-12-17 : Phase 3, référentiel consulaire
 

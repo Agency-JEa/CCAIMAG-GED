@@ -79,7 +79,7 @@ export function CategoryButton({ category, parent, departments, label, nextOrder
   return (
     <>
       {category ? (
-        <button type="button" onClick={() => setOpen(true)} className="rounded p-1 text-muted hover:bg-surface hover:text-ink" aria-label={`Modifier ${category.label}`}>
+        <button type="button" onClick={() => setOpen(true)} className="rounded p-1 text-muted hover:bg-surface hover:text-ink" title={`Modifier ${category.label}`} aria-label={`Modifier ${category.label}`}>
           <Icon name="edit" className="h-4 w-4" />
         </button>
       ) : (
@@ -196,7 +196,7 @@ export function TypeButton({ type, tree, levels }) {
   return (
     <>
       {type ? (
-        <button type="button" onClick={() => setOpen(true)} className="rounded p-1 text-muted hover:bg-surface hover:text-ink" aria-label={`Modifier ${type.label}`}>
+        <button type="button" onClick={() => setOpen(true)} className="rounded p-1 text-muted hover:bg-surface hover:text-ink" title={`Modifier ${type.label}`} aria-label={`Modifier ${type.label}`}>
           <Icon name="edit" className="h-4 w-4" />
         </button>
       ) : (

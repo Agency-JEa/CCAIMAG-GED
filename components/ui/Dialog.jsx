@@ -19,7 +19,7 @@ export function Dialog({ open, onClose, title, description, children }) {
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-line bg-panel p-0 text-ink shadow-[var(--shadow-panel)] backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-line bg-panel p-0 text-left text-ink shadow-[var(--shadow-panel)] backdrop:bg-black/40"
     >
       {open && (
         <div className="p-6">
@@ -28,7 +28,7 @@ export function Dialog({ open, onClose, title, description, children }) {
               <h2 className="text-[17px] font-semibold">{title}</h2>
               {description && <p className="mt-1 text-sm text-muted">{description}</p>}
             </div>
-            <button type="button" onClick={onClose} className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink" aria-label="Fermer">
+            <button type="button" onClick={onClose} className="rounded-md p-1 text-muted hover:bg-surface hover:text-ink" title="Fermer" aria-label="Fermer">
               <Icon name="close" className="h-5 w-5" />
             </button>
           </div>

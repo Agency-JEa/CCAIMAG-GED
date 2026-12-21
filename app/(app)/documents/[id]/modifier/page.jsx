@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { can, requireUser } from "@/lib/auth/session";
 import { canEditDocument, creatableDepartments, getDocument, getDocumentReferences } from "@/lib/data/documents";
+import { getCircuit } from "@/lib/data/mail";
 import { updateDocument } from "@/lib/services/documents";
 
 export const metadata = { title: "Modifier le document" };
@@ -15,7 +16,8 @@ async function Content({ params }) {
   const [{ id }, refs] = await Promise.all([params, getDocumentReferences()]);
   const doc = await getDocument(id);
   if (!doc) notFound();
-  if (!canEditDocument(ctx, doc) || doc.status === "draft") return <AccessDenied />;
+  const circuit = await getCircuit(doc.id, ctx.userId);
+  if (!canEditDocument(ctx, doc, circuit) || doc.status === "draft") return <AccessDenied />;
 
   // Le service peut changer vers un service où l'agent peut aussi enregistrer ; l'actuel reste proposé.
   const departments = creatableDepartments(ctx, refs);

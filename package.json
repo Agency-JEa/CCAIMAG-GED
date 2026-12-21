@@ -11,12 +11,19 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "test": "node --test \"tests/**/*.test.mjs\""
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "extraction": "TESSERACT_PATH=${TESSERACT_PATH:-scripts/tesseract-docker.sh} node --env-file=.env.local scripts/extraction-texte.mjs",
+    "ocr:image": "docker build -t ccaimag-ocr docker/ocr",
+    "sauvegarde": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/sauvegarde.mjs",
+    "restauration:test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/test-restauration.mjs",
+    "demo:local": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/demo-charger.mjs --local",
+    "demo:charger": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.demo.local scripts/demo-charger.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "next": "16.5.2",
+    "postgres": "^3.4.11",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "read-excel-file": "9.3.28",

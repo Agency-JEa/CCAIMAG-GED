@@ -37,6 +37,8 @@ export function UserMenu({ user }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
+        title="Mon compte, apparence et déconnexion"
+        aria-label={`Menu du compte de ${user.name || user.email}`}
         className="flex items-center gap-2.5 rounded-lg py-1 pl-1 pr-2 hover:bg-surface"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 ring-1 ring-brand-100">{initials}</span>

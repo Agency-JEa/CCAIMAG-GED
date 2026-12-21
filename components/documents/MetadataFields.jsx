@@ -25,7 +25,7 @@ function findCategory(tree, id) {
   return null;
 }
 
-function CompanyPicker({ initial, error, required, disabled }) {
+export function CompanyPicker({ initial, error, required, disabled, onChange, label = "Entreprise associée", hint = "Pour un document consulaire : nom ou numéro consulaire." }) {
   const [selected, setSelected] = useState(initial ?? null);
   const [q, setQ] = useState("");
   const [results, setResults] = useState([]);
@@ -33,7 +33,7 @@ function CompanyPicker({ initial, error, required, disabled }) {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   return (
-    <Field id="company_search" label={`Entreprise associée${required ? " *" : ""}`} error={error} hint="Pour un document consulaire : nom ou numéro consulaire.">
+    <Field id="company_search" label={`${label}${required ? " *" : ""}`} error={error} hint={hint}>
       {(a) => (
         <div className="relative">
           <input type="hidden" name="company_id" value={selected?.id ?? ""} />
@@ -44,7 +44,7 @@ function CompanyPicker({ initial, error, required, disabled }) {
                 {selected.number && <span className="ml-2 tabular-nums text-muted">{selected.number}</span>}
               </span>
               {!disabled && (
-                <button type="button" onClick={() => setSelected(null)} className="rounded p-1 text-muted hover:text-ink" aria-label="Retirer l'entreprise">
+                <button type="button" onClick={() => { setSelected(null); onChange?.(null); }} className="rounded p-1 text-muted hover:text-ink" title="Retirer l'entreprise" aria-label="Retirer l'entreprise">
                   <Icon name="close" className="h-4 w-4" />
                 </button>
               )}
@@ -74,6 +74,7 @@ function CompanyPicker({ initial, error, required, disabled }) {
                         type="button"
                         onClick={() => {
                           setSelected(c);
+                          onChange?.(c);
                           setResults([]);
                           setQ("");
                         }}

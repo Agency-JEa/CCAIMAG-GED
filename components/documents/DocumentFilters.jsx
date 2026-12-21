@@ -89,6 +89,7 @@ export function DocumentFilters({ types, departments, levels }) {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
+          title={open ? "Masquer les critères de recherche" : "Plus de critères : service, statut, confidentialité, période…"}
           className="flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm text-ink hover:bg-surface"
         >
           <Icon name="filter" className="h-4 w-4" />

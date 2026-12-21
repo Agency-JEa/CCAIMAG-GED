@@ -345,6 +345,16 @@ async function Content({ params, searchParams }) {
         </div>
         <div className="flex shrink-0 gap-2">
           {can(ctx, "companies.status") && <StatusChange companyId={company.id} current={company.status} today={today} />}
+          {can(ctx, "certificates.instruct") && can(ctx, "documents.create") && (
+            <Link
+              href={`/certificats/nouvelle?entreprise=${company.id}`}
+              className={buttonClasses({ variant: "secondary" })}
+              title={`Enregistrer une demande de certificat d'origine pour ${company.legal_name}`}
+            >
+              <Icon name="certificate" className="h-4 w-4" />
+              Certificat d&apos;origine
+            </Link>
+          )}
           {canWrite && (
             <Link href={`/entreprises/${company.id}/modifier`} className={buttonClasses()}>
               <Icon name="edit" className="h-4 w-4" />

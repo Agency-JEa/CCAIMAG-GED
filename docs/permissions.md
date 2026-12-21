@@ -114,11 +114,109 @@ Fonctions SECURITY DEFINER ajoutées :
 | `public.verify_document_version`, `reject_document_version` | Attribuer les numéros et lire les métadonnées réelles du stockage | Exécutables seulement par le serveur (`service_role`) |
 | `private.audit_document_row` | Journaliser avec le niveau de confidentialité | `execute` révoqué |
 
-Correction : `private.can_on` n'applique plus la règle « ses propres ressources » qu'à la portée « own ».
+Ajouts de la relecture de sécurité (migration `20261218000300`) :
+
+- `private.holds_document_right()` : l'accès « auteur » à un document enregistré exige de détenir encore `documents.create` ou `documents.read`.
+- `public.can_add_document_version(document)` (SECURITY INVOKER) : le serveur revérifie avec la session de l'agent qu'il peut encore ajouter un fichier, avant de lire le stockage avec sa clé.
+- Stockage : les agents ne lisent que leur propre dépôt en attente ; tout fichier contrôlé est servi par l'application après `document_file_access`.
+- Plafonds : 20 brouillons ouverts et 20 dépôts en attente par agent.
+- Limite assumée, à décider par la Chambre : baisser le niveau de confidentialité d'un document ne demande pas de droit particulier au-delà de `documents.update_metadata` et de l'habilitation (le changement est journalisé). Un droit dédié au déclassement peut être ajouté.
+
+Correction : `private.can_on` n'applique plus la règle « ses propres ressources » qu'à la portée « own », lecture directe du stockage refusée, réservations écartées à l'enregistrement, refus sans effet sur une version contrôlée, historique plafonné, plafonds, auteur sans droit.
+
+## Phase 5 : courrier et circuits
+
+| Permission | Usage |
+|---|---|
+| `mail.incoming.register` | Enregistrer un courrier entrant (bureau du courrier) |
+| `mail.outgoing.create` | Préparer un courrier sortant pour son service |
+| `workflow.tasks` | Tenir les tâches de son service (dont l'envoi au bureau du courrier) |
+| `workflow.instruct` | Annoter (Direction générale) |
+| `workflow.assign` | Répartir un dossier (DG vers un service, chef vers un agent) |
+| `workflow.approve` | Viser, signer |
+| `workflow.reject` | Refuser un courrier sortant |
+
+Règles :
+
+- Toujours plafonné par l'habilitation : une tâche ne s'affecte qu'à un agent habilité au niveau du dossier, et une étape que personne d'habilité ne peut tenir est refusée.
+- Pendant un circuit, modifier un courrier demande d'être titulaire de l'étape de rédaction ou de traitement, ou d'avoir le droit de modifier pour le service ; la qualité d'auteur ne suffit plus. Un fichier ne change qu'à l'étape qui modifie.
+- Le niveau de confidentialité d'un dossier en circuit ne se change qu'avec `documents.update_metadata` pour son service ; le service ne change que par l'affectation.
+- L'accès donné par un dossier déjà tenu dure tant que l'agent garde un rôle de circuit.
+
+Fonctions SECURITY DEFINER ajoutées : `public.workflow_perform`, `workflow_available_actions`, `workflow_choices`, `my_tasks`, `notify_task_deadlines` et les fonctions `private.*` du moteur (détail dans `docs/database.md`). Raison : écrire dans des tables sans aucun droit d'écriture par l'API (tâches, trace, notifications) et lire les rôles d'autres agents pour savoir qui peut tenir une tâche. Garde-fous : verrou de la tâche, revérification du titulaire, du droit et de l'habilitation dans chaque appel, `search_path` vide, `execute` retiré à `anon`. Relecture faite : 2 points élevés, 2 moyens, 3 faibles ; tous corrigés sauf deux faibles laissés en l'état et documentés (annotations lisibles par qui voit la fiche, deux façons de lire un droit dans le moteur).
+
+## Phase 6 : certificats d'origine
+
+| Permission | Usage |
+|---|---|
+| `certificates.read` | Voir les demandes (liste `/certificats`) |
+| `certificates.instruct` | Enregistrer une demande pour son service, l'instruire, enregistrer la remise |
+| `workflow.approve` | Viser (chef de service), signer et délivrer (Direction générale) |
+| `workflow.reject` | Rejeter au visa ou à la signature |
+
+Règles :
+
+- La lecture d'une demande suit celle du document : service, droit et habilitation, ou titulaire d'une tâche du circuit.
+- Une pièce ne se rattache que si l'agent l'a déposée lui-même, et seulement tant que la demande se complète (brouillon de l'auteur, puis étape d'instruction).
+- Numéro, signature et remise ne s'écrivent que par le moteur ; un certificat signé ne se modifie plus.
+
+Fonctions SECURITY DEFINER ajoutées : `private.can_complete_certificate`, `certificate_open`, `is_locked_piece`, `piece_workflow_access`, `can_read_certificate` (lisent l'état du circuit et les rattachements sans exposer les tables). `company_snapshot`, `search_certificates` et `prepare_certificate_request` sont en INVOKER. Relecture faite : 3 points moyens et 4 faibles, tous corrigés (migration `20261220000200`) : pièces figées et lisibles par le circuit, contenu réservé aux lecteurs du document (pas aux lecteurs de métadonnées), type de document exigé, contrôles de la remise et des marchandises.
+
+## Phase 7 : administration
+
+| Permission | Usage |
+|---|---|
+| `admin.access` | Ouvrir l'administration |
+| `admin.users` | Inviter, modifier, activer ou désactiver un agent ; ses services et ses rôles |
+| `admin.roles` | Créer des rôles, composer leurs droits |
+| `admin.settings` | Services, circuits (libellés, délais), paramètres, jours fériés |
+| `admin.clearances` (nouveau) | Fixer l'habilitation d'un agent ; proposé pour la Direction générale (portée « toute la Chambre ») |
+| `audit.read` | Journal d'audit, plafonné par l'habilitation |
+| `dashboard.view`, `dashboard.global` | Tableau de bord ; vue de toute la Chambre et filtre par service |
+
+Règles (vérifiées par la base, déclencheurs en SECURITY INVOKER) :
+
+- Jamais sur soi : ni activation, ni habilitation, ni services, ni rôles.
+- Une habilitation ne se fixe pas au-dessus de la sienne, ni sur un agent déjà au-dessus.
+- On n'attribue, ne retire ni ne compose un rôle portant un droit `admin.*` qu'on ne détient pas.
+- On ne désactive ni ne renomme un compte qui détient un droit `admin.*` qu'on n'a pas (relecture).
+- L'activation se répercute sur le compte de connexion (blocage), côté serveur seulement.
+
+Fonctions SECURITY DEFINER ajoutées : `private.missing_admin_rights` et `private.user_admin_rights_beyond_me` (lisent les rôles d'un autre agent, ne renvoient que des codes de droits) ; `private.close_abandoned_uploads` (tâche planifiée, `execute` révoqué pour tous les rôles de l'API). `search_audit`, `audit_resource_types` et `dashboard_stats` sont en INVOKER : chacun ne voit et ne compte que ce que la RLS lui montre.
+
+## Phase 8 : archives et conservation
+
+| Permission | Usage | Proposé pour |
+|---|---|---|
+| `retention.manage` | Règles de conservation (durée, point de départ, sort final), ouvrir les revues échues | Référent documentaire |
+| `archives.read` | Consulter les documents archivés et éliminés (fiche ; fichier archivé si l'habilitation le permet), échéances, registre | Référent, chefs de service (leur service) |
+| `archives.manage` (nouveau) | Verser aux archives, lieu et référence SAE, export vers un SAE | Référent |
+| `archives.hold` (nouveau) | Geler et dégeler pour litige (motif obligatoire) | Référent, Direction générale |
+| `archives.destroy` (nouveau) | Valider une élimination, conserver, reporter, éliminer les fichiers | Référent, Direction générale |
+
+Règles (vérifiées par la base) :
+
+- Aucune élimination automatique. La tâche quotidienne ne fait qu'ouvrir des revues et prévenir les personnes concernées.
+- Deux validations par deux personnes distinctes ; un document gelé ne peut être ni validé ni éliminé ; l'élimination des fichiers est un geste séparé, confirmé.
+- Un gel annule les validations déjà données ; une fois l'élimination engagée (fichiers en cours d'effacement), un gel est refusé.
+- Qui lève le gel posé par une autre personne ne valide pas l'élimination de ce document (relecture).
+- Toujours plafonné par l'habilitation et le service : aucun droit d'archives ne montre un document au-dessus du niveau de l'agent.
+- La fiche d'un document éliminé reste, avec les deux validations, au registre des éliminations ; le texte extrait est effacé avec le fichier.
+- Le texte extrait n'est lisible et cherchable que par qui peut lire le fichier (pas par la lecture des métadonnées seule).
+
+Fonctions SECURITY DEFINER ajoutées, chacune vérifie le droit de l'appelant : `archive_documents`, `decide_retention_review`, `confirm_destruction`, `record_sae_export`, `private.guard_legal_hold`, `private.document_retention`, `private.retention_rule_for`, `private.can_archive_action`, `private.can_destroy`. `private.open_due_reviews` et `private.log_archive_event` : `execute` retiré aux rôles de l'API (tâche planifiée et appels internes). `destruction_targets` (réserve l'élimination puis liste les fichiers), `private.guard_retention_review` et `private.user_can_archive` (tâche planifiée, aucun rôle de l'API) ont été ajoutées par la relecture. `retention_schedule` et `document_retention` (public) sont en INVOKER.
+
+Clé secrète côté serveur, deux usages seulement : effacer du stockage les fichiers que `destruction_targets` a listés sous l'identité de l'agent (puis `confirm_destruction` constate leur absence), et lire les fichiers d'un export SAE après que `record_sae_export` a vérifié, pour chaque document, la gestion des archives et la lecture du fichier. Le programme local de lecture du texte l'utilise aussi, avec des droits limités aux colonnes nécessaires.
 
 ## Tests
 
-`05_ged.test.sql` (44) couvre la GED : plan de classement, brouillon forcé, service et habilitation à la création, métadonnées obligatoires, chemin réservé, contrôle par le serveur, numéro, lectures par profil, fichier refusé au référent, journal plafonné, liens masqués, portée « own ».
+`13_conservation.test.sql` (35) et `14_conservation_revue.test.sql` (12) couvrent la conservation : règles et priorité du type, gel et levée motivée, revues échues, double validation par deux personnes, gel bloquant, élimination constatée, versement, recherche dans le texte réservée à qui lit le fichier.
+
+`11_administration.test.sql` (29) et `12_administration_corrections.test.sql` (7) couvrent l'administration : comptes, habilitations, anti-élévation, circuits, paramètres, journal, tableau de bord, dépôts abandonnés, corrections de la relecture.
+
+`07_courrier_circuits.test.sql` (51) et `08_courrier_revue.test.sql` (16) couvrent les circuits : parcours complets, refus, habilitation, notifications, corrections de la relecture. `09_certificats.test.sql` (30) et `10_certificats_revue.test.sql` (13) couvrent les certificats : saisie, marchandises, pièces, instruction figée, visa, signature et numéro CO, remise, rejet motivé, recherche.
+
+`05_ged.test.sql` (44) et `06_ged_revue.test.sql` (13) couvrent la GED : plan de classement, brouillon forcé, service et habilitation à la création, métadonnées obligatoires, chemin réservé, contrôle par le serveur, numéro, lectures par profil, fichier refusé au référent, journal plafonné, liens masqués, portée « own ».
 
 `03_referentiel_consulaire.test.sql` (33) et `04_simulation_import.test.sql` (9) couvrent le référentiel : lectures par profil, numéro permanent, NIF unique, statut motivé, import, gel après import, annulation qui conserve les retouches, simulation incomplète refusée, journal des exports.
 

@@ -98,7 +98,7 @@ async function Content({ searchParams }) {
         actions={
           <>
             {can(ctx, "classification.manage") || can(ctx, "documents.read") ? (
-              <Link href="/documents/classement" aria-label="Plan de classement" className={buttonClasses({ variant: "secondary" })}>
+              <Link href="/documents/classement" title="Plan de classement" aria-label="Plan de classement" className={buttonClasses({ variant: "secondary" })}>
                 <Icon name="list" className="h-4 w-4" />
                 <span className="hidden sm:inline">Plan de classement</span>
               </Link>

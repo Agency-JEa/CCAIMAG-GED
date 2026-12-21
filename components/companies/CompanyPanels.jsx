@@ -93,7 +93,7 @@ export function ContactsPanel({ companyId, contacts, canWrite }) {
                 </div>
                 {canWrite && (
                   <div className="flex shrink-0 gap-1">
-                    <button type="button" onClick={() => setEditing(c)} className="rounded-md p-1.5 text-muted hover:bg-surface hover:text-ink" aria-label={`Modifier ${c.full_name}`}>
+                    <button type="button" onClick={() => setEditing(c)} className="rounded-md p-1.5 text-muted hover:bg-surface hover:text-ink" title={`Modifier ${c.full_name}`} aria-label={`Modifier ${c.full_name}`}>
                       <Icon name="edit" className="h-4 w-4" />
                     </button>
                     <button
@@ -107,7 +107,7 @@ export function ContactsPanel({ companyId, contacts, canWrite }) {
                         });
                       }}
                       className="rounded-md p-1.5 text-muted hover:bg-danger-soft hover:text-danger"
-                      aria-label={`Retirer ${c.full_name}`}
+                      title={`Retirer ${c.full_name}`} aria-label={`Retirer ${c.full_name}`}
                     >
                       <Icon name="close" className="h-4 w-4" />
                     </button>
@@ -182,7 +182,7 @@ export function ActivitiesPanel({ companyId, activities, options, labels, canWri
                     disabled={pending}
                     onClick={() => run(() => removeActivity(companyId, a.id))}
                     className="rounded-md p-1.5 text-muted hover:bg-danger-soft hover:text-danger"
-                    aria-label={`Retirer ${labels[a.activity_code] ?? a.activity_code}`}
+                    title={`Retirer ${labels[a.activity_code] ?? a.activity_code}`} aria-label={`Retirer ${labels[a.activity_code] ?? a.activity_code}`}
                   >
                     <Icon name="close" className="h-4 w-4" />
                   </button>
@@ -291,7 +291,7 @@ export function MembershipsPanel({ companyId, memberships, canWrite, currentYear
                   .join(" · ")}
               </span>
               {canWrite && (
-                <button type="button" onClick={() => setEditing(m)} className="ml-auto rounded-md p-1.5 text-muted hover:bg-surface hover:text-ink" aria-label={`Modifier l'adhésion ${m.year}`}>
+                <button type="button" onClick={() => setEditing(m)} className="ml-auto rounded-md p-1.5 text-muted hover:bg-surface hover:text-ink" title={`Modifier l'adhésion ${m.year}`} aria-label={`Modifier l'adhésion ${m.year}`}>
                   <Icon name="edit" className="h-4 w-4" />
                 </button>
               )}

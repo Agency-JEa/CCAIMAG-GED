@@ -195,7 +195,7 @@ export function RelationsPanel({ documentId, relations, canEdit }) {
                   disabled={pending}
                   onClick={() => act(() => removeRelation(r.id))}
                   className="shrink-0 rounded p-1 text-muted hover:bg-surface hover:text-ink"
-                  aria-label="Retirer ce lien"
+                  title="Retirer ce lien" aria-label="Retirer ce lien"
                 >
                   <Icon name="close" className="h-4 w-4" />
                 </button>

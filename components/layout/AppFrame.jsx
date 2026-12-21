@@ -4,8 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { DemoBanner } from "@/components/demo/DemoBanner";
 import { EXTRA_PAGES, NAVIGATION } from "@/lib/navigation";
 import { Icon } from "./Icon";
+import { NotificationBell } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
 
@@ -15,7 +17,7 @@ function findPage(pathname) {
 
 function Brand({ collapsed }) {
   return (
-    <Link href="/tableau-de-bord" className="flex min-w-0 items-center gap-2.5" aria-label="CCAIMAG, accueil">
+    <Link href="/tableau-de-bord" className="flex min-w-0 items-center gap-2.5" title="CCAIMAG, accueil" aria-label="CCAIMAG, accueil">
       <Image src="/marque/symbole-ccaimag.png" alt="" width={36} height={36} priority className="h-9 w-9 shrink-0 dark:rounded-lg dark:bg-white dark:p-0.5" />
       {!collapsed && (
         <span className="min-w-0 leading-tight">
@@ -66,7 +68,7 @@ function NavList({ groups, pathname, collapsed }) {
 // Cadre de l'application, sur le modèle des références : barre latérale claire posée sur un
 // fond gris, contenu dans un grand panneau blanc arrondi, fil d'Ariane en tête du panneau.
 // Ne reçoit que des données déjà filtrées par le serveur.
-export function AppFrame({ navigation, user, initialCollapsed, children }) {
+export function AppFrame({ navigation, user, initialCollapsed, demo = false, children }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   // Le tiroir mobile n'est ouvert que pour la page où on l'a ouvert.
@@ -94,7 +96,7 @@ export function AppFrame({ navigation, user, initialCollapsed, children }) {
             type="button"
             onClick={toggleCollapsed}
             className="rounded-md p-1.5 text-muted hover:bg-panel/70 hover:text-ink"
-            aria-label={collapsed ? "Déplier le menu" : "Replier le menu"}
+            title={collapsed ? "Déplier le menu" : "Replier le menu"} aria-label={collapsed ? "Déplier le menu" : "Replier le menu"}
             aria-expanded={!collapsed}
           >
             <Icon name="sidebar" className="h-[18px] w-[18px]" />
@@ -112,7 +114,7 @@ export function AppFrame({ navigation, user, initialCollapsed, children }) {
           <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-canvas px-3 shadow-xl">
             <div className="flex h-16 items-center justify-between px-1">
               <Brand />
-              <button type="button" onClick={() => setDrawerOn(null)} className="rounded-md p-1.5 text-muted hover:bg-panel" aria-label="Fermer le menu">
+              <button type="button" onClick={() => setDrawerOn(null)} className="rounded-md p-1.5 text-muted hover:bg-panel" title="Fermer le menu" aria-label="Fermer le menu">
                 <Icon name="close" />
               </button>
             </div>
@@ -125,8 +127,9 @@ export function AppFrame({ navigation, user, initialCollapsed, children }) {
 
       {/* Panneau principal */}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col bg-panel lg:min-h-0 lg:rounded-2xl lg:border lg:border-line lg:shadow-[var(--shadow-panel)]">
+        {demo && <DemoBanner />}
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-panel/95 px-4 backdrop-blur sm:px-6 lg:top-3 lg:rounded-t-2xl">
-          <button type="button" onClick={() => setDrawerOn(pathname)} className="-ml-1 rounded-md p-1.5 text-ink hover:bg-surface lg:hidden" aria-label="Ouvrir le menu">
+          <button type="button" onClick={() => setDrawerOn(pathname)} className="-ml-1 rounded-md p-1.5 text-ink hover:bg-surface lg:hidden" title="Ouvrir le menu" aria-label="Ouvrir le menu">
             <Icon name="menu" />
           </button>
 
@@ -149,22 +152,21 @@ export function AppFrame({ navigation, user, initialCollapsed, children }) {
             </ol>
           </nav>
 
-          <div className="relative hidden w-64 md:block xl:w-80">
+          <form action="/documents" role="search" className="relative hidden w-64 md:block xl:w-80">
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               type="search"
-              disabled
-              placeholder="Rechercher (bientôt disponible)"
-              aria-label="Recherche rapide, pas encore disponible"
-              className="h-9 w-full rounded-lg border border-transparent bg-surface pl-9 pr-3 text-sm placeholder:text-muted disabled:cursor-not-allowed"
+              name="q"
+              placeholder="Rechercher un document"
+              aria-label="Rechercher dans les documents (titre, numéro, contenu du fichier)"
+              title="Titre, numéro d'enregistrement, expéditeur ou texte du fichier"
+              className="h-9 w-full rounded-lg border border-transparent bg-surface pl-9 pr-3 text-sm placeholder:text-muted focus:border-brand-300 focus:bg-panel focus:outline-none"
             />
-          </div>
+          </form>
 
           <div className="flex items-center gap-1">
             <ThemeToggle />
-            <Link href="/notifications" className="rounded-lg p-2 text-muted hover:bg-surface hover:text-ink" aria-label="Notifications">
-              <Icon name="bell" className="h-[18px] w-[18px]" />
-            </Link>
+            <NotificationBell userId={user.id} initialUnread={user.unread ?? 0} />
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line sm:block" />
             <UserMenu user={user} />
           </div>

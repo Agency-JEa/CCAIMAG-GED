@@ -45,13 +45,13 @@ async function Content({ searchParams }) {
         actions={
           <>
             {can(ctx, "companies.import") && (
-              <Link href="/entreprises/import" className={buttonClasses({ variant: "secondary" })}>
+              <Link href="/entreprises/import" className={buttonClasses({ variant: "secondary" })} title="Importer un fichier d'entreprises (Excel ou CSV)" aria-label="Importer">
                 <Icon name="upload" className="h-4 w-4" />
                 <span className="hidden sm:inline">Importer</span>
               </Link>
             )}
             {can(ctx, "companies.export") && total > 0 && (
-              <a href={`/entreprises/export${qs.size ? `?${qs}` : ""}`} className={buttonClasses({ variant: "secondary" })} download>
+              <a href={`/entreprises/export${qs.size ? `?${qs}` : ""}`} className={buttonClasses({ variant: "secondary" })} download title="Exporter la liste affichée en CSV" aria-label="Exporter">
                 <Icon name="download" className="h-4 w-4" />
                 <span className="hidden sm:inline">Exporter</span>
               </a>

@@ -15,6 +15,25 @@ Comptes de démonstration : en tête de `supabase/seed.sql`. E-mails (invitation
 
 Après une modification de `supabase/config.jsonc` ou des modèles d'e-mails : `npx supabase stop && npm run db:start` (les données sont conservées).
 
-## Recette et production
+## Lecture du texte des fichiers (recherche plein texte)
 
-Non configurées. Rien n'est mis en ligne pour l'instant. À préparer en phase 9 : projets Supabase distincts, variables Vercel, stratégie de sauvegarde 3-2-1 et tests de restauration.
+Programme local, côté serveur uniquement (clé secrète de `.env.local`) :
+
+```bash
+npm run extraction            # tourne en continu, reprend la file toutes les 30 s
+npm run extraction -- --once  # traite la file une fois puis s'arrête
+```
+
+- PDF : `pdftotext` (Poppler). Un PDF scanné, sans texte, passe en « OCR requis ».
+- Word, Excel, PowerPoint, OpenDocument : texte lu dans le fichier (`unzip`).
+- Images et scans : OCR avec Tesseract (français et anglais, 30 pages au plus). Sans Tesseract, ils restent « en attente d'OCR » et sont lus au passage suivant.
+- En local, Tesseract tourne dans Docker (Homebrew ne le fournit plus prêt à l'emploi sur les Mac Intel) : construire l'image une fois avec `npm run ocr:image` (`docker/ocr/Dockerfile`, Ubuntu 24.04, Tesseract 5.3 avec `fra` et `eng`). `npm run extraction` passe alors par `scripts/tesseract-docker.sh`, qui monte le dossier temporaire du système en lecture seule. Sur un serveur Linux, installer les paquets `tesseract-ocr`, `tesseract-ocr-fra`, `tesseract-ocr-eng` et `poppler-utils`, puis indiquer `TESSERACT_PATH=tesseract`.
+- Trois échecs de suite : le fichier passe en « lecture impossible », visible sur sa fiche.
+
+## Export vers un SAE
+
+`/archives/export`, en POST depuis l'application seulement (bouton « Exporter vers un SAE » de l'onglet Archivés) produit un paquet ZIP au format BagIt (RFC 8493) : `bagit.txt`, `bag-info.txt`, manifestes SHA-256, `data/inventaire.csv`, et pour chaque document `metadonnees.json` et ses fichiers. 100 documents et 500 Mo au plus par paquet. Chaque empreinte est revérifiée ; un fichier altéré arrête l'export. Le choix du SAE et son format d'import restent à décider par la Chambre.
+
+## Conteneurs, sauvegardes, recette et production
+
+Voir `docs/exploitation.md` : images Docker, simulation locale de la production (`docker compose --env-file .env.local up --build`), mise en ligne d'un environnement, sauvegardes (`npm run sauvegarde`) et test de restauration (`npm run restauration:test`). Rien n'est mis en ligne pour l'instant.

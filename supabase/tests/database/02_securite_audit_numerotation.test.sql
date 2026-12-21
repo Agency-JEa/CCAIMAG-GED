@@ -105,7 +105,8 @@ update auth.users set encrypted_password = 'x' where email = 'chef.formalites@cc
 select is(
   (select count(*)::int from public.audit_logs
    where actor_id = (select id from ids where email = 'chef.formalites@ccaimag.test')
-     and action in ('auth.sign_in', 'auth.password_changed')),
+     and action in ('auth.sign_in', 'auth.password_changed')
+     and occurred_at >= now()),
   2, 'audit : connexion et changement de mot de passe journalisés');
 select ok(not exists (select 1 from public.audit_logs where after::text like '%encrypted_password%'),
   'audit : aucune empreinte de mot de passe dans le journal');

@@ -1,0 +1,13 @@
+# Jamais de secrets ni de données locales dans une image.
+.env*
+!.env.example
+.git
+.next
+node_modules
+.omc
+.claude
+sauvegardes
+supabase/.temp
+supabase/.branches
+coverage
+*.log

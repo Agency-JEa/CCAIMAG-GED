@@ -24,9 +24,9 @@ export function ThemeToggle({ className = "" }) {
 }
 
 const OPTIONS = [
-  { value: "light", label: "Clair", icon: "sun" },
-  { value: "dark", label: "Sombre", icon: "moon" },
-  { value: "system", label: "Auto", icon: "monitor" },
+  { value: "light", label: "Clair", icon: "sun", hint: "Toujours en mode clair" },
+  { value: "dark", label: "Sombre", icon: "moon", hint: "Toujours en mode sombre" },
+  { value: "system", label: "Auto", icon: "monitor", hint: "Suit le réglage clair ou sombre de l'appareil" },
 ];
 
 /** Choix complet (menu du compte) : clair, sombre ou selon l'appareil. */
@@ -43,6 +43,7 @@ export function ThemeChoice() {
             role="radio"
             aria-checked={active}
             onClick={() => setPreference(o.value)}
+            title={o.hint}
             className={`flex h-8 items-center justify-center gap-1.5 rounded-md text-xs transition-colors ${
               active ? "bg-panel font-medium text-ink shadow-[var(--shadow-pill)]" : "text-muted hover:text-ink"
             }`}

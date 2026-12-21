@@ -43,3 +43,9 @@ next-env.d.ts
 
 # outils locaux
 /.omc/
+
+# sauvegardes (données confidentielles)
+/sauvegardes/
+
+# Base de démonstration locale
+/.demo-local/

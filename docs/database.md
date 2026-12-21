@@ -73,7 +73,7 @@ Journal : toutes les tables du référentiel ont le déclencheur `audit_row` ; l
 
 ## Ajouts de la phase 4
 
-Migrations `20261218000100_ged.sql`, `20261218000200_portee_own.sql`.
+Migrations `20261218000100_ged.sql`, `20261218000200_portee_own.sql`, `20261218000300_corrections_revue_ged.sql`.
 
 | Table | Rôle | RLS |
 |---|---|---|
@@ -85,7 +85,7 @@ Migrations `20261218000100_ged.sql`, `20261218000200_portee_own.sql`.
 
 Statuts d'un document : brouillon (dépôt en cours, sans numéro), enregistré, puis en traitement, en attente de validation, validé, clos, archivé (phases suivantes), abandonné (brouillon abandonné par son auteur).
 
-Bucket privé `documents` (50 Mo, PDF, images, Office, OpenDocument, texte, CSV). Dépôt : seulement au chemin réservé par une version en attente de l'agent. Lecture : droit sur le fichier du document (pas `documents.read_metadata`). Ni modification ni suppression par l'API.
+Bucket privé `documents` (50 Mo, PDF, images, Office, OpenDocument, texte, CSV). Dépôt : seulement au chemin réservé par une version en attente de l'agent. Lecture directe : seulement son propre dépôt en attente ; un fichier contrôlé est toujours servi par l'application après `document_file_access` (droit et journal). Ni modification ni suppression par l'API.
 
 Fonctions :
 
@@ -97,6 +97,67 @@ Fonctions :
 - `private.company_has_dependents` : l'annulation d'un import conserve aussi une entreprise à laquelle un document a été rattaché.
 
 Journal : `audit_logs.confidentiality_rank` ; la lecture du journal exige `audit.read` ET une habilitation suffisante pour la ligne.
+
+## Phase 5 : courrier, circuits, notifications
+
+Migration `20261219000100_courrier_circuits.sql`.
+
+| Table | Contenu | Règles d'accès |
+|---|---|---|
+| `holidays` | Jours fériés (fêtes fixes 2026 et 2027 proposées) | Lecture : agents actifs. Écriture : `admin.settings` |
+| `mail_incoming` | Courrier entrant d'un document : numéro CE (attribué par la base), date et mode de réception, expéditeur, sa référence, entreprise, priorité, réponse attendue | Lecture avec le document. Saisie sur son propre brouillon avec `mail.incoming.register` ; correction par qui peut modifier le document |
+| `mail_outgoing` | Courrier sortant : numéro CS, en réponse à, destinataire, adresse, courriel, signataire et heure, date et mode d'envoi | Lecture avec le document. Saisie sur son propre brouillon avec `mail.outgoing.create` sur le service du document ; signature et envoi écrits par le moteur seulement |
+| `workflows`, `workflow_steps`, `workflow_transitions` | Définition versionnée des circuits | Lecture : agents actifs. Aucune écriture par l'API |
+| `workflow_instances` | Circuit en cours d'un document (un seul à la fois), service responsable, auteur, état | Lecture avec le document. Écriture : moteur seulement |
+| `workflow_tasks` | Tâches : étape, agent désigné ou file de service, prise en charge, échéance, auteur de la clôture, alertes envoyées | Idem |
+| `workflow_actions` | Trace immuable des gestes (action, auteur, motif, étapes, choix) | Idem |
+| `notifications` | Notifications de chaque agent, publiées en temps réel | Chacun les siennes ; seule la date de lecture se modifie |
+
+Fonctions : `public.workflow_perform`, `workflow_available_actions`, `workflow_choices`, `my_tasks`, `search_mail` (SECURITY INVOKER), `mark_notifications_read` (INVOKER), `notify_task_deadlines` (pg_cron, toutes les 15 minutes) ; `private.add_working_days`, `user_holds_in`, `user_can_hold_task`, `my_task`, `has_workflow_access`, `has_edit_task`, `create_task`, `start_workflow`, `on_document_registered` (déclencheur : numéro CE ou CS, lien de réponse, démarrage du circuit). Détail dans `docs/workflows.md` et `docs/permissions.md`.
+
+Corrections de la relecture (migration `20261219000200`) : déclencheur `private.guard_circuit_document` (niveau et service protégés pendant un circuit), `private.has_workflow_instance`, `private.scrub_notifications`.
+
+Changements de la GED : un document en circuit se lit aussi par les titulaires de ses tâches (plafonné par l'habilitation) ; ses métadonnées et ses versions s'ouvrent au titulaire de l'étape de rédaction ou de traitement ; une version peut s'ajouter tant que le document est enregistré, en traitement ou en attente de validation ; l'historique inclut le courrier.
+
+## Phase 6 : certificats d'origine
+
+Migration `20261220000100_certificats_origine.sql`.
+
+| Table | Contenu | Règles d'accès |
+|---|---|---|
+| `certificate_piece_kinds` | Natures de pièces (provisoires, aucune exigée) | Lecture : agents actifs. Écriture : `admin.settings` |
+| `origin_certificate_requests` | Demande liée à un document de type « Demande de certificat d'origine » : entreprise et sa copie au dépôt, exportateur, destinataire, pays, transport, facture, marchandises (1 à 50 lignes contrôlées), observations ; numéro CO, signataire, date de délivrance, remise | Lecture avec le document. Saisie sur son propre brouillon avec `certificates.instruct` pour le service du document ; complétée ensuite par le titulaire de l'étape d'instruction ; numéro, signature et remise écrits par le moteur seulement |
+| `origin_certificate_attachments` | Pièces : documents de la GED rattachés à une demande, avec leur nature | Lecture si la demande et la pièce sont lisibles. Ajout et retrait tant que la demande se complète, avec une pièce déposée par l'agent lui-même |
+
+Fonctions : `public.search_certificates` (SECURITY INVOKER) ; `private.company_snapshot`, `check_certificate_goods`, `prepare_certificate_request` (INVOKER, colonnes système protégées), `can_complete_certificate`. Remplacées : `workflow_perform` (charge « remise », effet « délivrance »), `on_document_registered`, `dossier_label`, `notify`, `my_tasks`, `audit_document_row`, `document_history` (demande et pièces dans l'historique). Circuit `certificat_origine` ajouté (voir `docs/workflows.md`).
+
+Corrections de la relecture (migration `20261220000200`) : `private.certificate_open`, `is_locked_piece` (pièce figée dans `can_edit_document` et `can_add_version`), `piece_workflow_access` (lecture des pièces par le circuit, ajoutée à `documents_select`), `can_read_certificate`, déclencheur `check_certificate_delivery`, marchandises bornées à 64 Ko.
+
+## Phase 7 : administration et tableau de bord
+
+Migrations `20261221000100_administration.sql` et `20261221000200_corrections_revue_administration.sql`.
+
+- `profiles` : modification par l'administration (fonction, téléphone, nom, activation) et habilitation par `admin.clearances` ; déclencheur `profiles_guard`.
+- `department_members` : écriture découpée (ajout, modification, retrait), jamais sur soi.
+- `user_roles` et `role_permissions` : déclencheurs anti-élévation à l'attribution, au retrait et à la composition.
+- `workflow_steps` : libellé (2 à 120 caractères) et délai modifiables, journalisés.
+- `app_settings` : valeurs contrôlées (heure d'échéance 8 à 20, alerte 1 à 168 h, nom et sigle, fuseau fixé à Africa/Libreville).
+- Fonctions : `public.search_audit` (limite 100 lignes par page, total), `audit_resource_types`, `dashboard_stats(du, au, service)` (période bornée à 1100 jours, série par jour jusqu'à 31 jours sinon par mois).
+- Tâche planifiée `ccaimag-depots-abandonnes` (chaque heure, minute 7) : versions en attente depuis 24 h refusées, brouillons vides annulés, rien de supprimé.
+
+## Phase 8 : archives, conservation, texte des fichiers
+
+Migrations `20261222000100_conservation_archives.sql` et `20261222000200_corrections_revue_conservation.sql` (relecture : `retention_reviews.destruction_started_at`, déclencheurs `retention_reviews_guard` et `document_texts_guard`).
+
+- `retention_rules` : règle par catégorie ou par type (un seul des deux), durée 0 à 100 ans, point de départ (enregistrement, date du document, clôture), sort final (élimination, tri, conservation définitive), fondement, notes, « proposition non validée ». Priorité : type, puis sous-catégorie, puis catégorie parente. 10 règles proposées, toutes marquées non validées.
+- `archive_records` : versement (date, auteur, lieu du dossier papier, référence SAE).
+- `legal_holds` : gel pour litige, un seul actif par document, levée motivée et définitive.
+- `retention_reviews` : revue à l'échéance (à décider, 1 validation sur 2, validée, conservé, reporté, éliminé), deux validateurs distincts.
+- `archive_events` : registre (versement, gel, levée, échéance, validations, conservation, report, élimination, export, lieu modifié), écrit seulement par la base.
+- `document_texts` : texte extrait de chaque version (en attente, lu, vide, OCR requis, format non lu, échec, effacé), index plein texte français sans accents ; file remplie quand une version est contrôlée.
+- `documents.status` accepte `destroyed` ; `document_versions.destroyed_at`.
+- Fonctions : `archive_documents`, `retention_schedule` (échues, 12 mois, toutes), `document_retention`, `open_due_reviews`, `decide_retention_review`, `destruction_targets`, `confirm_destruction`, `record_sae_export` ; `search_documents` cherche aussi dans le texte.
+- Tâche planifiée `ccaimag-revues-conservation` (chaque jour, 5 h 30) : ouvre les revues échues, n'élimine rien.
 
 ## Commandes
 

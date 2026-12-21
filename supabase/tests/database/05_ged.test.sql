@@ -33,7 +33,7 @@ create or replace function pg_temp.stored(p_path text) returns void language sql
 $$;
 
 -- ------------------------------------------------------------ plan de classement
-select is((select count(*)::int from public.document_categories), 38, 'plan de classement : 9 catégories et 29 sous-catégories');
+select is((select count(*)::int from public.document_categories where created_at = (select min(created_at) from public.document_categories)), 38, 'plan de classement : 9 catégories et 29 sous-catégories livrées par la migration');
 select is((select count(*)::int from public.document_categories where parent_id is null), 9, 'neuf catégories principales');
 
 select pg_temp.login('agent.formalites@ccaimag.test');
@@ -145,8 +145,8 @@ select is((select count(*)::int from public.documents where id in (pg_temp.doc('
   'direction générale : voit tout, dans la limite de son habilitation');
 select is((select original_filename from public.document_file_access((select current_version_id from public.documents where id = pg_temp.doc('confidentiel')), 'preview')),
   'rapport.pdf', 'direction générale : accès au fichier');
-select is((select count(*)::int from storage.objects where name = pg_temp.path('confidentiel', 'bbbbbbbbbbbb')), 1,
-  'direction générale : objet lisible (URL signée possible)');
+select is((select count(*)::int from storage.objects where name = pg_temp.path('confidentiel', 'bbbbbbbbbbbb')), 0,
+  'direction générale : pas de lecture directe du stockage, le serveur sert le fichier après contrôle');
 reset role;
 select is((select count(*)::int from public.audit_logs where action = 'documents.previewed' and resource_id = pg_temp.doc('confidentiel')::text), 1,
   'consultation tracée');
@@ -164,7 +164,8 @@ select lives_ok($$insert into public.document_relations (from_document_id, to_do
 reset role;
 
 select pg_temp.login('agent.formalites@ccaimag.test');
-select is((select count(*)::int from public.document_relations), 0, 'lien vers un document non habilité : invisible');
+select is((select count(*)::int from public.document_relations
+           where pg_temp.doc('note') in (from_document_id, to_document_id)), 0, 'lien vers un document non habilité : invisible');
 reset role;
 
 -- ------------------------------------------------------------ journal plafonné

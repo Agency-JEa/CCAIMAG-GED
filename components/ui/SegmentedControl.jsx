@@ -15,6 +15,7 @@ export function SegmentedControl({ label, options, value, onChange }) {
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.value)}
+            title={o.hint}
             className={`flex h-8 items-center gap-2 rounded-md px-3 text-sm transition-colors ${
               active ? "bg-panel font-medium text-ink shadow-[var(--shadow-pill)]" : "text-muted hover:text-ink"
             }`}

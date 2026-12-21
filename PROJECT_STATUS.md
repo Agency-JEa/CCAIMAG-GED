@@ -1,6 +1,6 @@
 # État du projet CCAIMAG GED
 
-Mis à jour le 17/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
+Mis à jour le 19/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
 
 ## Phases
 
@@ -9,8 +9,13 @@ Mis à jour le 17/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
 | 0. Audit et conception | Terminée, validée |
 | 1. Socle technique | Terminée, validée |
 | 2. Modèle de données et sécurité | Terminée, validée |
-| 3. Référentiel consulaire | Terminée, en attente de validation |
-| 4 à 9 | À faire |
+| 3. Référentiel consulaire | Terminée, validée |
+| 4. Gestion documentaire (socle GED) | Terminée, validée |
+| 5. Courrier, circuits, notifications | Terminée, validée |
+| 6. Certificats d'origine | Terminée, validée |
+| 7. Administration et tableau de bord | Terminée, validée |
+| 8. Archives, conservation, texte des fichiers | Terminée, validée |
+| 9. Préparation de la mise en ligne | Terminée, validée |
 
 ## Opérationnel
 
@@ -19,7 +24,7 @@ Mis à jour le 17/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
 - Navigation filtrée par permissions, contrôle d'accès revérifié sur chaque page.
 - Rôles et permissions en base avec RLS, 18 tests pgTAP, relecture de sécurité faite (4 points corrigés).
 - Interface : style des références (barre latérale claire repliable, panneau blanc, fil d'Ariane), vérifiée à 1440 px et sur mobile.
-- Tableau de bord minimal (rattachement, rôles, compteurs réels pour la DG), page Mon compte.
+- Tableau de bord par profil et par période, page Mon compte (services et rôles).
 
 ## Livré en phase 2
 
@@ -42,28 +47,90 @@ Mis à jour le 17/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
 - Export CSV tracé.
 - 120 tests pgTAP, tests du moteur d'import (`npm test`), relecture de sécurité faite (1 point élevé, 3 moyens, 4 faibles : tous corrigés sauf l'export, documenté comme limite).
 
+## Livré en phase 4
+
+- Plan de classement (9 catégories, 29 sous-catégories) et types de documents (19) administrables sans code, par le référent documentaire.
+- Dépôt d'un ou plusieurs fichiers, métadonnées obligatoires par type, alerte de doublon, contrôle du vrai format par le serveur.
+- Numéro d'enregistrement `CCAIMAG-AAAA-NNNNNN` attribué par la base.
+- Stockage privé, aperçu PDF et images, téléchargement, chaque accès vérifié et journalisé.
+- Versions sans écrasement, documents liés, historique lisible.
+- Recherche multicritère combinable, tri, pagination.
+- Onglet Documents de la fiche entreprise relié.
+- Relecture de sécurité faite : 3 points élevés, 4 moyens, 5 faibles ; tous corrigés sauf le déclassement sans droit dédié (décision de la Chambre) et le nettoyage automatique des dépôts jamais terminés (tâche planifiée, phase 7).
+- 177 tests pgTAP, tests des formats (`npm test`), build de production propre.
+
+## Livré en phase 5
+
+- Courrier entrant (numéro CE) et sortant (numéro CS), réponse préremplie et liée au courrier reçu.
+- Moteur de circuits générique, deux circuits proposés (entrant, sortant), boîte de tâches.
+- Échéances en jours ouvrés, alertes automatiques, notifications en temps réel.
+- Relecture de sécurité faite : 2 points élevés, 2 moyens, 3 faibles ; tous corrigés sauf 2 faibles documentés.
+- 244 tests pgTAP, build de production propre, parcours complet vérifié à l'écran (1440 px, clair et sombre).
+
+## Livré en phase 6
+
+- Apparence native des contrôles de formulaire neutralisée partout (Safari compris), infobulles sur les boutons à icône.
+- Demandes de certificat d'origine : saisie, pièces, entreprise copiée au dépôt, marchandises contrôlées.
+- Circuit proposé (instruction, visa, signature DG avec numéro CO, remise), liste paginée et filtrée.
+- Relecture de sécurité faite : 0 point élevé, 3 moyens, 4 faibles ; tous corrigés.
+- 287 tests pgTAP, 9 tests unitaires, build de production propre, parcours complet vérifié à l'écran (clair et sombre).
+
+## Livré en phase 9
+
+- Images Docker : application (Next.js autonome, Node 24, non administrateur, lecture seule, sans privilèges) et programme de lecture (Poppler, Tesseract français et anglais) ; `docker-compose.yml` simule la production en local (port 3011).
+- Contrôle de santé public `/sante` ; en-têtes de sécurité sur toutes les réponses.
+- Configuration contrôlée : une clé secrète dans une variable `NEXT_PUBLIC_` arrête la construction ; au démarrage, toute configuration dangereuse ou incomplète bloque le serveur.
+- Sauvegarde complète vérifiée (`npm run sauvegarde`) : base (outil officiel), fichiers, empreintes ; test de restauration automatique sur un projet jetable (`npm run restauration:test`), réussi.
+- Le dump de schéma de Supabase omet les règles d'accès aux fichiers et les déclencheurs sur les comptes : la restauration repart donc des migrations, contrôlée contre le schéma sauvegardé.
+- Documentation : `docs/exploitation.md` (environnements, mise en ligne, sauvegardes 3-2-1, restauration, incidents), `docs/guide-utilisateur.md`.
+- Relecture de sécurité faite : 1 point élevé, 3 moyens, 4 faibles ; corrigés ou reportés dans le guide d'exploitation.
+
+## Livré en phase 8
+
+- Règles de conservation par rubrique ou type (proposées, non validées), échéances, versement aux archives, gel pour litige.
+- Revues à l'échéance, jamais d'élimination automatique ; double validation par deux personnes, élimination confirmée, registre.
+- Export SAE au format BagIt ; lecture du texte des fichiers (`npm run extraction`) et recherche dans ce texte.
+- Relecture de sécurité faite : 3 points moyens, 5 faibles ; tous corrigés.
+- 370 tests pgTAP, 17 tests unitaires, build de production propre, parcours complet vérifié à l'écran en clair et en sombre.
+
+## Livré en phase 7
+
+- Administration : agents (invitation, services, rôles, habilitation, activation), services, rôles et matrice des droits, circuits (libellés, délais), paramètres et jours fériés, journal d'audit consultable.
+- Anti-élévation en base ; nouveau droit `admin.clearances` proposé pour la Direction générale.
+- Tableau de bord par profil : période, filtre par service (DG), tâches, documents, courrier, certificats, graphiques, activité par service.
+- Dépôts abandonnés refermés chaque heure, sans suppression.
+- Relecture de sécurité faite : 1 point moyen, 1 faible ; corrigés.
+- 323 tests pgTAP, 13 tests unitaires, build de production propre, écrans vérifiés à 1440 px en clair et en sombre.
+
 ## En attente de décisions de la Chambre
 
 - Niveaux de confidentialité définitifs (question 6), format des numéros (question 2), rôles soumis à la double authentification obligatoire (question 9).
 - **Fichier consulaire réel** (question 1) : les champs de la fiche et la correspondance automatique de l'import restent une proposition tant qu'il n'est pas fourni (en-têtes et quelques lignes anonymisées suffisent).
 - Format du numéro consulaire pour les nouvelles entreprises (question 3) : `CONS-AAAA-NNNNNN` provisoire.
+- GED : plan de classement, 19 types, leurs champs obligatoires et niveaux par défaut, attribution des droits documentaires aux rôles (proposition).
+- Circuits du courrier (étapes, rôles, délais), qui peut annoter, viser et signer ; ordre et titulaires des étapes restent fixés avec la Chambre (seuls libellés et délais se règlent à l'écran). Jours fériés mobiles à saisir chaque année dans Paramètres.
+- Qui fixe les habilitations : `admin.clearances` donné à la Direction générale est une proposition.
+- **Certificat d'origine (question 5)** : qui instruit, vise et signe, pièces exigées, champs et modèle officiel du certificat. Le circuit, les natures de pièces (aucune exigée) et les champs sont une proposition.
+- **Conservation** : durées et sorts finals par rubrique et par type (10 propositions), qui gèle, qui valide et qui élimine (proposé : référent documentaire et Direction générale, un gel levé par une autre personne écarte celle-ci de la validation), choix du SAE.
 - Listes des statuts, formes juridiques, secteurs et activités ; montants d'adhésion (aucun barème dans l'application) ; champs autorisés à l'export ; rôles « agent » et « responsable du fichier consulaire ».
 
-## À traiter en phase 4 (points de la relecture de la phase 2, liés aux documents)
+## Points reportés
 
-- Plafond de confidentialité aussi sur le journal d'audit quand il contiendra des documents.
-- Ne jamais laisser le client fixer le responsable d'un dossier (rempli par déclencheur).
 - Double authentification obligatoire par rôle dès que la Chambre aura décidé (paramètre prêt).
+- Modèles de courrier et génération du PDF : en attente du papier à en-tête officiel. PDF du certificat d'origine : en attente du modèle officiel.
+- Délégation et intérim (question 10) ; courrier reçu par messagerie électronique.
+- À la mise en ligne : images de base figées par empreinte, sorties réseau du programme de lecture limitées à Supabase, débit de `/sante` limité au proxy, politique de scripts par nonce.
 
 ## Prochaine phase
 
-Phase 4, gestion documentaire (dépôt, classement, versions, confidentialité, recherche). L'onglet Documents de la fiche entreprise y sera relié par le numéro consulaire.
+Mise en ligne de la recette, dès les décisions de la Chambre : région ou serveur d'hébergement des données, hébergeur de l'application, domaine, serveur d'envoi des e-mails, stratégie de sauvegarde (voir `docs/exploitation.md`).
 
 ## Problèmes connus
 
 - Aucun bloquant.
 - Import : l'ancien format Excel (.xls) n'est pas lu ; l'agent l'enregistre en .xlsx ou en CSV depuis Excel (message affiché au dépôt).
 - Le lien d'un e-mail déjà utilisé, ouvert par un agent déjà connecté, le ramène simplement au tableau de bord.
+- Un refus d'administration (compte plus puissant que soi) s'affiche en message d'erreur au clic, les boutons restent visibles.
 
 ## Décisions techniques
 

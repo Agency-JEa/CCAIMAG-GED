@@ -78,6 +78,15 @@ async function Content({ searchParams }) {
               <span className="break-all">{profile.email}</span>
             </Row>
             <Row label="Service principal">{ctx.departments.find((d) => d.isPrimary)?.name ?? "Aucun"}</Row>
+            {ctx.departments.length > 1 && (
+              <Row label="Autres services">
+                {ctx.departments
+                  .filter((d) => !d.isPrimary)
+                  .map((d) => d.name)
+                  .join(", ")}
+              </Row>
+            )}
+            <Row label="Rôles">{ctx.roles.map((r) => (r.department ? `${r.name} (${r.department.code})` : r.name)).join(", ") || "Aucun"}</Row>
             <Row label="Dernière connexion">{formatDateTime(profile.last_sign_in_at) || "Première connexion"}</Row>
             <Row label="Double authentification">
               <span className="inline-flex items-center gap-2">

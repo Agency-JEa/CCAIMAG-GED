@@ -227,7 +227,7 @@ export function DepositForm({ refs, clearance, departments, primaryDepartmentId,
                         type="button"
                         onClick={() => setItems((list) => list.filter((x) => x.key !== it.key))}
                         className="rounded p-1 text-muted hover:bg-surface hover:text-ink"
-                        aria-label={`Retirer ${it.file.name}`}
+                        title={`Retirer ${it.file.name}`} aria-label={`Retirer ${it.file.name}`}
                       >
                         <Icon name="close" className="h-4 w-4" />
                       </button>
