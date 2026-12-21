@@ -107,7 +107,7 @@ async function Content({ searchParams }) {
         )}
       </div>
 
-      <div className="mb-6 grid gap-6 xl:grid-cols-2">
+      <div className="mb-6 grid min-w-0 gap-6 xl:grid-cols-2">
         {tasks && (
           <Card
             title="Mes tâches"
@@ -129,8 +129,8 @@ async function Content({ searchParams }) {
                   const late = t.due_at && new Date(t.due_at) < new Date();
                   return (
                     <li key={t.task_id}>
-                      <Link href={`/documents/${t.document_id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-surface/60">
-                        <span className="min-w-0">
+                      <Link href={`/documents/${t.document_id}`} className="flex flex-col gap-1 px-5 py-3 hover:bg-surface/60 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                        <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium text-ink">{t.title}</span>
                           <span className="block truncate text-xs text-muted">
                             {[t.reference ?? t.registration_number, t.step_label, t.correspondent].filter(Boolean).join(" · ")}
@@ -151,15 +151,15 @@ async function Content({ searchParams }) {
         )}
         {certs ? (
           <Card title="Certificats d'origine" description={period}>
-            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
               {[
                 ["Demandés", stats.cert_requested],
                 ["Délivrés", stats.cert_issued],
                 ["Remis", stats.cert_delivered],
                 ["Rejetés", stats.cert_rejected],
               ].map(([l, v]) => (
-                <div key={l} className="rounded-lg bg-surface px-4 py-3">
-                  <dt className="text-xs text-muted">{l}</dt>
+                <div key={l} className="min-w-0 rounded-lg bg-surface px-3 py-3 sm:px-4">
+                  <dt className="truncate text-xs text-muted">{l}</dt>
                   <dd className="mt-1 text-xl font-semibold tabular-nums text-ink">{v}</dd>
                 </div>
               ))}

@@ -39,14 +39,14 @@ export function UserMenu({ user }) {
         aria-haspopup="menu"
         title="Mon compte, apparence et déconnexion"
         aria-label={`Menu du compte de ${user.name || user.email}`}
-        className="flex items-center gap-2.5 rounded-lg py-1 pl-1 pr-2 hover:bg-surface"
+        className="flex items-center gap-2.5 rounded-lg py-1 pl-1 pr-2 transition-colors hover:bg-white/15 focus-visible:outline-white"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 ring-1 ring-brand-100">{initials}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-xs font-semibold text-brand-800 ring-1 ring-white/40 dark:bg-brand-900 dark:text-brand-50">{initials}</span>
         <span className="hidden text-left leading-tight md:block">
-          <span className="block text-sm font-medium text-ink">{user.name || user.email}</span>
-          <span className="block text-xs text-muted">{user.subtitle}</span>
+          <span className="block text-sm font-semibold text-white">{user.name || user.email}</span>
+          <span className="block text-xs text-white/90">{user.subtitle}</span>
         </span>
-        <Icon name="chevron" className="hidden h-4 w-4 text-muted md:block" />
+        <Icon name="chevron" className="hidden h-4 w-4 text-white/90 md:block" />
       </button>
       {open && (
         <div role="menu" className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-line bg-panel p-1 shadow-[var(--shadow-panel)]">

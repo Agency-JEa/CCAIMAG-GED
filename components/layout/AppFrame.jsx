@@ -128,8 +128,8 @@ export function AppFrame({ navigation, user, initialCollapsed, demo = false, chi
       {/* Panneau principal */}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col bg-panel lg:min-h-0 lg:rounded-2xl lg:border lg:border-line lg:shadow-[var(--shadow-panel)]">
         {demo && <DemoBanner />}
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-panel/95 px-4 backdrop-blur sm:px-6 lg:top-3 lg:rounded-t-2xl">
-          <button type="button" onClick={() => setDrawerOn(pathname)} className="-ml-1 rounded-md p-1.5 text-ink hover:bg-surface lg:hidden" title="Ouvrir le menu" aria-label="Ouvrir le menu">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-brand-900/40 bg-brand-800 px-4 text-white sm:px-6 lg:top-3 lg:rounded-t-2xl dark:border-brand-300/60 dark:bg-brand-200">
+          <button type="button" onClick={() => setDrawerOn(pathname)} className="-ml-1 rounded-md p-1.5 text-white transition-colors hover:bg-white/15 focus-visible:outline-white lg:hidden" title="Ouvrir le menu" aria-label="Ouvrir le menu">
             <Icon name="menu" />
           </button>
 
@@ -137,37 +137,37 @@ export function AppFrame({ navigation, user, initialCollapsed, demo = false, chi
             <ol className="flex items-center gap-2 text-sm">
               {page ? (
                 <>
-                  <li className="hidden items-center gap-2 whitespace-nowrap text-muted xl:flex">
+                  <li className="hidden items-center gap-2 whitespace-nowrap text-white/90 xl:flex">
                     <Icon name={page.icon ?? "user"} className="h-4 w-4" />
                     {page.group}
                   </li>
-                  <li aria-hidden="true" className="hidden text-line xl:block">
+                  <li aria-hidden="true" className="hidden text-white/70 xl:block">
                     •
                   </li>
-                  <li className="truncate font-medium text-ink">{page.label}</li>
+                  <li className="truncate font-semibold text-white">{page.label}</li>
                 </>
               ) : (
-                <li className="font-medium text-ink">CCAIMAG</li>
+                <li className="font-semibold text-white">CCAIMAG</li>
               )}
             </ol>
           </nav>
 
           <form action="/documents" role="search" className="relative hidden w-64 md:block xl:w-80">
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-800 dark:text-brand-700" />
             <input
               type="search"
               name="q"
               placeholder="Rechercher un document"
               aria-label="Rechercher dans les documents (titre, numéro, contenu du fichier)"
               title="Titre, numéro d'enregistrement, expéditeur ou texte du fichier"
-              className="h-9 w-full rounded-lg border border-transparent bg-surface pl-9 pr-3 text-sm placeholder:text-muted focus:border-brand-300 focus:bg-panel focus:outline-none"
+              className="h-9 w-full rounded-lg border border-white/80 bg-white pl-9 pr-3 text-sm text-ink placeholder:text-muted shadow-xs transition-colors focus:border-white focus:outline-none focus:ring-2 focus:ring-white/60 dark:border-brand-300 dark:bg-panel dark:focus:ring-brand-400"
             />
           </form>
 
           <div className="flex items-center gap-1">
-            <ThemeToggle />
+            <ThemeToggle tone="brand" />
             <NotificationBell userId={user.id} initialUnread={user.unread ?? 0} />
-            <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line sm:block" />
+            <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-white/30 sm:block" />
             <UserMenu user={user} />
           </div>
         </header>

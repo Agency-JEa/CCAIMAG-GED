@@ -1,10 +1,10 @@
 // Carte blanche à bord fin. `flush` retire le rembourrage (pour un tableau ou une liste).
 export function Card({ title, description, count, actions, children, flush = false, className = "" }) {
   return (
-    <section className={`rounded-xl border border-line bg-panel ${className}`}>
+    <section className={`min-w-0 rounded-xl border border-line bg-panel ${className}`}>
       {(title || actions) && (
         <header className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
-          <div>
+          <div className="min-w-0">
             {title && (
               <h2 className="text-[15px] font-semibold text-ink">
                 {title}

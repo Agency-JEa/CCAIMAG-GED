@@ -37,10 +37,10 @@ export function NotificationBell({ userId, initialUnread }) {
 
   const label = unread > 0 ? `Notifications, ${unread} non lue${unread > 1 ? "s" : ""}` : "Notifications";
   return (
-    <Link href="/notifications" className="relative rounded-lg p-2 text-muted hover:bg-surface hover:text-ink" title={label} aria-label={label}>
+    <Link href="/notifications" className="relative rounded-lg p-2 text-white transition-colors hover:bg-white/15 focus-visible:outline-white" title={label} aria-label={label}>
       <Icon name="bell" className="h-[18px] w-[18px]" />
       {unread > 0 && (
-        <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold tabular-nums text-on-accent">
+        <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold tabular-nums text-brand-800 ring-2 ring-brand-800 dark:bg-brand-900 dark:text-brand-50 dark:ring-brand-200">
           {unread > 99 ? "99+" : unread}
         </span>
       )}
