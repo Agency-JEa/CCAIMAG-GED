@@ -75,6 +75,7 @@ function StatTile({ label, value, tone, href, active }) {
 function valueLabel(key, value, refs) {
   if (value == null || value === "") return "vide";
   if (key === "province_code") return refs.labels.provinces[value] ?? value;
+  if (key === "category_code") return refs.labels.categories[value] ?? value;
   if (key === "sector_code") return refs.labels.sectors[value] ?? value;
   if (key === "legal_form_code") return refs.labels.legalForms[value] ?? value;
   if (key === "founded_on" || key === "registered_on") return formatDate(value);

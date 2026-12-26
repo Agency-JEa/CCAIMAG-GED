@@ -11,15 +11,24 @@ import { applyBatch, cancelBatch, rollbackBatch, simulateBatch, uploadImport } f
 // ------------------------------------------------------------------ dépôt
 
 // Glisser-déposer ou choisir le fichier : l'envoi part dès le choix, sans bouton à cliquer.
-export function ImportUpload() {
+export function ImportUpload({ maxMb = 20 }) {
   const [state, action, pending] = useActionState(uploadImport, {});
   const [over, setOver] = useState(false);
   const form = useRef(null);
   const input = useRef(null);
+  const [tooBig, setTooBig] = useState(false);
+  const message = tooBig ? `Fichier trop volumineux : ${maxMb} Mo au maximum.` : state.message;
+
+  function send() {
+    const big = input.current.files[0].size > maxMb * 1024 * 1024;
+    setTooBig(big);
+    if (big) input.current.value = "";
+    else form.current.requestSubmit();
+  }
 
   return (
     <form ref={form} action={action} className="space-y-3">
-      {state.message && <Alert tone="danger">{state.message}</Alert>}
+      {message && <Alert tone="danger">{message}</Alert>}
       <label
         onDragOver={(e) => {
           e.preventDefault();
@@ -31,7 +40,7 @@ export function ImportUpload() {
           setOver(false);
           if (e.dataTransfer.files?.length && input.current) {
             input.current.files = e.dataTransfer.files;
-            form.current.requestSubmit();
+            send();
           }
         }}
         className={`flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
@@ -44,14 +53,14 @@ export function ImportUpload() {
         <span className="mt-4 text-[15px] font-medium text-ink">
           {pending ? "Lecture du fichier…" : "Déposez le fichier consulaire ici, ou cliquez pour le choisir"}
         </span>
-        <span className="mt-1 text-sm text-muted">Excel (.xlsx) ou CSV, 20 Mo au maximum. Rien n&apos;est importé à cette étape.</span>
+        <span className="mt-1 text-sm text-muted">Excel (.xlsx) ou CSV, {maxMb} Mo au maximum. Rien n&apos;est importé à cette étape.</span>
         <input
           ref={input}
           type="file"
           name="file"
           accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           className="sr-only"
-          onChange={(e) => e.target.files?.length && form.current.requestSubmit()}
+          onChange={(e) => e.target.files?.length && send()}
         />
       </label>
     </form>

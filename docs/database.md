@@ -159,6 +159,15 @@ Migrations `20261222000100_conservation_archives.sql` et `20261222000200_correct
 - Fonctions : `archive_documents`, `retention_schedule` (échues, 12 mois, toutes), `document_retention`, `open_due_reviews`, `decide_retention_review`, `destruction_targets`, `confirm_destruction`, `record_sae_export` ; `search_documents` cherche aussi dans le texte.
 - Tâche planifiée `ccaimag-revues-conservation` (chaque jour, 5 h 30) : ouvre les revues échues, n'élimine rien.
 
+## Phase 10 : adhésions et messages
+
+- `ref_categories` (29), `ref_membership_fees` (7 tarifs, nationaux et non nationaux), colonnes du classeur sur `companies` (catégorie, CNSS, RCCM, effectifs, chiffres d'affaires, filiales, WhatsApp, refus des envois groupés).
+- `membership_applications` : le formulaire papier (JSON contrôlé), pièces, paiement. Montant recalculé par déclencheur depuis le barème ; contenu figé après enregistrement ; le paiement alimente `company_memberships`.
+- `register_membership_application`, `cancel_membership_application`, `similar_companies`, `mailing_audience`, `create_mailing` : toutes SECURITY INVOKER.
+- Vue `company_followup` (security_invoker) : dernière année réglée, informations manquantes.
+- `membership_application_files` : scans d'un dossier. Chaque scan est un document de la GED ; ce lien indique la pièce. Un lien s'ajoute ou se retire, le document reste.
+- `mailings`, `mailing_recipients` (liste figée à la création, une adresse une seule fois), `company_messages` (trace des messages individuels préparés).
+
 ## Commandes
 
 ```bash

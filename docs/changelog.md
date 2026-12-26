@@ -1,5 +1,29 @@
 # Journal des modifications
 
+## 2026-12-26 : Démonstration en ligne
+
+- Page de connexion : formulaire simple, sans liste de profils. Un seul compte ouvert, avec des identifiants fictifs ; les comptes en un clic et le code d'accès sont retirés.
+- Remise à zéro de nuit (`/api/demo/reinitialiser`, `vercel.json`), protégée par `CRON_SECRET`.
+- `npm run demo:en-ligne` : contrôle de la base visée, migrations, vérification des droits, données fictives.
+- `supabase/en-ligne/droits-par-defaut.sql` : à passer avant les migrations sur tout projet en ligne neuf, sinon les nouvelles tables seraient ouvertes à l'API.
+- Un compte retiré que le journal d'audit cite encore est désactivé, sans rôle.
+- Guide : `docs/demonstration.md`.
+
+## 2026-12-26 : Phase 10, adhésions, base des entreprises et messages
+
+- Nouveau rôle « Base de données et adhésions » (`gestion_adhesions`) : accueil, menu et recherche propres à ce poste.
+- Adhésions (`/adhesions`) : saisie du formulaire papier dans le même ordre, inscription ou réinscription, société ou coopérative, doublons signalés pendant la frappe, montant tiré du barème par la base, pièces reçues, paiement, impression du formulaire à signer. L'enregistrement crée ou met à jour la fiche de l'entreprise et sa cotisation.
+- Suivi : entreprises à renouveler, fiches à compléter, barème modifiable (`memberships.fees`).
+- Classeur Excel de la Chambre : import de toutes les feuilles (9 provinces, 5 sections, 29 catégories, 22 colonnes) et export au même format.
+- Messages (`/messages`) : envoi groupé d'e-mails ciblé par section, catégorie, province et cotisation ; message individuel par WhatsApp ou e-mail, prérempli puis envoyé par l'agent depuis son application.
+- Envoi groupé par Resend (`RESEND_API_KEY`, `MAIL_FROM`). Sans réglage : préparation seulement. En démonstration : envoi simulé, aucun e-mail.
+- Scans : bouton « Joindre un scan » sur le formulaire signé et sur chaque pièce (PDF ou image, 20 Mo, plusieurs fichiers par pièce). La pièce se coche, le fichier entre dans la GED en « Restreint » et rejoint la fiche de l'entreprise à l'enregistrement.
+- Correction : après un enregistrement, « Nouvelle adhésion » repart d'un formulaire vide.
+- Relecture de sécurité indépendante (0 critique, 1 élevé, 4 moyens, 4 faibles), corrigée : liste des destinataires figée et vérifiée par la base, montant relu dans le barème à l'enregistrement, cotisation d'un dossier non modifiable depuis la fiche, base contenant un vrai compte jamais effacée par la démonstration, aucun e-mail réel en démonstration, pas de renvoi automatique après 20 h, désinscription par adresse.
+- Seconde relecture (0 critique, 0 élevé, 2 moyens, 3 faibles), corrigée : un dossier ne change pas d'entreprise avec ses scans, comptes de démonstration protégés jusque dans le service d'authentification, désinscription revérifiée à l'envoi, heure de tentative ineffaçable, numéro WhatsApp comparé en entier.
+- Secteur « Mines » fusionné dans « Industrie et Mines », comme dans le classeur.
+- Démonstration : organigramme de la Chambre (9 services, 2 directions provinciales), noms de personnes fictifs, dossiers d'adhésion.
+
 ## 2026-12-19 : Phase 9, préparation de la mise en ligne
 
 - `Dockerfile` de l'application (Next.js en mode autonome, Node 24, utilisateur non administrateur) et `docker/extraction/Dockerfile` du programme de lecture ; `docker-compose.yml` pour simuler la production en local (port 3011), conteneurs en lecture seule et sans privilèges.

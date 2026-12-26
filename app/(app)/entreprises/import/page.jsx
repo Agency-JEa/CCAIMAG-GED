@@ -27,7 +27,7 @@ async function Content({ searchParams }) {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Import du fichier consulaire" description="Reprise des entreprises depuis le fichier tenu jusqu'ici sous Excel." />
+      <PageHeader title="Importer un fichier Excel" description="Reprise des entreprises depuis la base de données tenue sous Excel." />
       {sp?.abandonne && (
         <div className="mb-5">
           <Alert tone="success">Import abandonné. Rien n&apos;a été écrit dans le référentiel.</Alert>
@@ -36,7 +36,8 @@ async function Content({ searchParams }) {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <ImportUpload />
+          {/* Vercel refuse un envoi de plus de 4,5 Mo. */}
+          <ImportUpload maxMb={process.env.VERCEL ? 4 : 20} />
         </div>
         <ol className="space-y-3">
           {STEPS.map(([title, text], i) => (
@@ -52,7 +53,7 @@ async function Content({ searchParams }) {
       </div>
 
       <p className="mt-4 text-sm text-muted">
-        Le classeur Excel est lu directement (première feuille, première ligne = en-têtes). Un ancien fichier .xls doit d&apos;abord être enregistré en .xlsx depuis Excel.
+        Le classeur de la Chambre est reconnu tel quel : toutes les provinces, sections et catégories sont lues d&apos;un coup. Pour un autre fichier, seule la première feuille est lue, avec les en-têtes sur la première ligne. Un ancien fichier .xls doit d&apos;abord être enregistré en .xlsx depuis Excel.
       </p>
 
       {batches.length > 0 && (

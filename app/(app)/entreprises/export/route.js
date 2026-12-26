@@ -1,10 +1,12 @@
 import { can, getSessionContext } from "@/lib/auth/session";
 import { COMPANY_STATUSES } from "@/lib/companies/fields";
+import { buildClasseur, CLASSEUR_COLUMNS } from "@/lib/companies/classeur";
 import { toCsv } from "@/lib/companies/csv";
 import { getCompanyReferences, listCompaniesForExport, parseCompanyFilters } from "@/lib/data/companies";
 import { logEvent } from "@/lib/services/audit";
 
-// Export CSV du référentiel, avec les filtres de la liste.
+// Export du référentiel, avec les filtres de la liste : CSV, ou classeur Excel au format de la
+// Chambre (?format=excel : une feuille par section, un tableau par catégorie).
 // Champs exportés : identification et coordonnées professionnelles. Les observations internes
 // et les données techniques (identifiants, auteurs) ne sortent pas. Liste à valider par la Chambre.
 const COLUMNS = [
@@ -12,7 +14,9 @@ const COLUMNS = [
   ["legal_name", "Raison sociale"],
   ["trade_name", "Nom commercial"],
   ["legal_form_code", "Forme juridique", "legalForms"],
-  ["sector_code", "Secteur d'activité", "sectors"],
+  ["sector_code", "Section", "sectors"],
+  ["category_code", "Catégorie", "categories"],
+  ["activity_label", "Activité"],
   ["tax_id", "NIF"],
   ["founded_on", "Date de création"],
   ["registered_on", "Date d'inscription"],
@@ -38,7 +42,24 @@ export async function GET(request) {
   const refs = await getCompanyReferences();
   const params = Object.fromEntries(new URL(request.url).searchParams);
   const filters = parseCompanyFilters(params, refs);
-  const rows = await listCompaniesForExport(filters, COLUMNS.map(([k]) => k).join(", "));
+  const excel = params.format === "excel";
+  const columns = excel ? [...CLASSEUR_COLUMNS, "sector_code", "category_code", "province_code"] : COLUMNS.map(([k]) => k);
+  const rows = await listCompaniesForExport(filters, columns.join(", "));
+  const details = { count: rows.length, format: excel ? "excel" : "csv", filters: Object.fromEntries(Object.entries(filters).filter(([k, v]) => v && k !== "page")) };
+  const day = new Date().toISOString().slice(0, 10);
+
+  if (excel) {
+    const workbook = buildClasseur(rows, refs, { province: refs.labels.provinces[filters.province] ?? "" });
+    await logEvent({ action: "companies.exported", actorId: ctx.userId, details });
+    return new Response(workbook, {
+      headers: {
+        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "Content-Disposition": `attachment; filename="base-de-donnees-ccaimag-${day}.xlsx"`,
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
 
   const csv = toCsv(
     COLUMNS.map(([, label]) => label),
@@ -56,10 +77,9 @@ export async function GET(request) {
   await logEvent({
     action: "companies.exported",
     actorId: ctx.userId,
-    details: { count: rows.length, filters: Object.fromEntries(Object.entries(filters).filter(([k, v]) => v && k !== "page")) },
+    details,
   });
 
-  const day = new Date().toISOString().slice(0, 10);
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

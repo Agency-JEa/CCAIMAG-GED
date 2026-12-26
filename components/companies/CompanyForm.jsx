@@ -75,10 +75,14 @@ export function CompanyForm({ action, company, refs, cancelHref }) {
           )}
           {input("trade_name", "Nom commercial ou sigle")}
           {select("legal_form_code", "Forme juridique", refs.legalForms)}
-          {select("sector_code", "Secteur d'activité", refs.sectors)}
+          <CategoryFields refs={refs} sector={values.sector_code ?? ""} category={values.category_code ?? ""} error={errors.category_code} />
+          {input("activity_label", "Activité")}
           {input("tax_id", "NIF", { hint: "Numéro d'identification fiscale, s'il est connu." })}
           {input("founded_on", "Date de création", { type: "date" })}
           {input("registered_on", "Date d'inscription à la Chambre", { type: "date" })}
+          {input("cnss_number", "N° CNSS")}
+          {input("rccm_number", "N° RCCM")}
+          {input("statistical_number", "N° statistique")}
         </div>
       </Card>
 
@@ -89,15 +93,41 @@ export function CompanyForm({ action, company, refs, cancelHref }) {
           {select("province_code", "Province", refs.provinces)}
           {input("phone", "Téléphone", { type: "tel", inputMode: "tel" })}
           {input("email", "E-mail", { type: "email", inputMode: "email" })}
+          {input("whatsapp", "WhatsApp", { type: "tel", inputMode: "tel", hint: "À remplir seulement s'il diffère du téléphone." })}
+          {input("website", "Site web")}
+          <Field id="mailing_opt_out" label="E-mails groupés de la Chambre">
+            {(a11y) => (
+              <select {...a11y} name="mailing_opt_out" defaultValue={String(values.mailing_opt_out ?? false)} className={selectClasses}>
+                <option value="false">Accepte de les recevoir</option>
+                <option value="true">Ne souhaite plus en recevoir</option>
+              </select>
+            )}
+          </Field>
         </div>
       </Card>
 
       <Card title="Représentant et responsable">
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="md:col-span-2">{input("legal_representative", "Représentant légal")}</div>
+          <div className="md:col-span-2">{input("legal_representative", "Mandataire (représentant légal)")}</div>
+          {select("representative_gender", "Genre du mandataire", [
+            { code: "F", label: "Femme" },
+            { code: "M", label: "Homme" },
+          ])}
+          {input("nationality", "Nationalité")}
           {input("manager_name", "Responsable à contacter")}
           {input("manager_phone", "Téléphone du responsable", { type: "tel", inputMode: "tel" })}
           {input("manager_email", "E-mail du responsable", { type: "email", inputMode: "email" })}
+        </div>
+      </Card>
+
+      <Card title="Effectifs, chiffre d'affaires et filiales">
+        <div className="grid gap-4 md:grid-cols-2">
+          {input("employees_men", "Employés hommes", { inputMode: "numeric" })}
+          {input("employees_women", "Employées femmes", { inputMode: "numeric" })}
+          {input("revenue_national", "Chiffre d'affaires national (FCFA)", { inputMode: "numeric" })}
+          {input("revenue_international", "Chiffre d'affaires international (FCFA)", { inputMode: "numeric" })}
+          {input("branch_international", "Entreprise mère ou filiale internationale")}
+          {input("branch_regional", "Entreprise mère ou filiale régionale")}
         </div>
       </Card>
 
@@ -116,6 +146,36 @@ export function CompanyForm({ action, company, refs, cancelHref }) {
         </Button>
       </div>
     </form>
+  );
+}
+
+// La catégorie dépend de la section : changer de section vide la catégorie.
+function CategoryFields({ refs, sector: initialSector, category: initialCategory, error }) {
+  const [sector, setSector] = useState(initialSector);
+  const [category, setCategory] = useState(initialCategory);
+  return (
+    <>
+      <Field id="sector_code" label="Section">
+        {(a11y) => (
+          <select {...a11y} name="sector_code" value={sector} onChange={(e) => { setSector(e.target.value); setCategory(""); }} className={selectClasses}>
+            <option value="">Non renseignée</option>
+            {refs.sectors.map((s) => (
+              <option key={s.code} value={s.code}>{s.label}</option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <Field id="category_code" label="Catégorie" error={error}>
+        {(a11y) => (
+          <select {...a11y} name="category_code" value={category} onChange={(e) => setCategory(e.target.value)} className={selectClasses}>
+            <option value="">{sector ? "Non renseignée" : "Choisir d'abord la section"}</option>
+            {refs.categories.filter((c) => c.sector_code === sector).map((c) => (
+              <option key={c.code} value={c.code}>{c.number}. {c.label}</option>
+            ))}
+          </select>
+        )}
+      </Field>
+    </>
   );
 }
 

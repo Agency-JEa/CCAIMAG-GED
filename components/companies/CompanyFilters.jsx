@@ -7,7 +7,7 @@ import { selectClasses } from "@/components/ui/Field";
 
 // Filtres de la liste : appliqués à la frappe (recherche) ou au choix (listes), sans bouton.
 // L'adresse de la page porte les filtres : une recherche se partage et survit au rechargement.
-export function CompanyFilters({ sectors, provinces, activities }) {
+export function CompanyFilters({ sectors, provinces, categories }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -27,14 +27,17 @@ export function CompanyFilters({ sectors, provinces, activities }) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const active = ["q", "statut", "secteur", "province", "activite"].some((k) => params.get(k));
+  const active = ["q", "statut", "secteur", "province", "categorie"].some((k) => params.get(k));
 
-  const select = (key, label, options) => (
+  const select = (key, label, options, disabled = false) => (
     <select
       aria-label={label}
       value={params.get(key) ?? ""}
-      onChange={(e) => apply({ [key]: e.target.value })}
-      className={`${selectClasses} w-full md:w-auto md:min-w-44`}
+      disabled={disabled}
+      title={disabled ? "Choisissez d'abord une section" : undefined}
+      // Changer de section retire la catégorie, qui lui est propre.
+      onChange={(e) => apply({ [key]: e.target.value, ...(key === "secteur" && { categorie: "" }) })}
+      className={`${selectClasses} w-full md:w-auto md:min-w-44 md:max-w-64 disabled:opacity-60`}
     >
       <option value="">{label}</option>
       {options.map((o) => (
@@ -69,8 +72,8 @@ export function CompanyFilters({ sectors, provinces, activities }) {
           { code: "suspended", label: "Suspendues" },
           { code: "struck_off", label: "Radiées" },
         ])}
-        {select("secteur", "Tous les secteurs", sectors)}
-        {select("activite", "Toutes les activités", activities)}
+        {select("secteur", "Toutes les sections", sectors)}
+        {select("categorie", "Toutes les catégories", categories.filter((c) => c.sector_code === params.get("secteur")), !params.get("secteur"))}
         {select("province", "Toutes les provinces", provinces)}
         {active && (
           <button

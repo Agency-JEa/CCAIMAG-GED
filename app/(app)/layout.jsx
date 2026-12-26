@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { AppFrame } from "@/components/layout/AppFrame";
 import { PageSkeleton } from "@/components/ui/Skeleton";
-import { requireUser } from "@/lib/auth/session";
+import { can, requireUser } from "@/lib/auth/session";
 import { isDemoMode } from "@/lib/demo";
 import { countUnreadNotifications } from "@/lib/data/mail";
 import { visibleNavigation } from "@/lib/navigation";
@@ -20,7 +20,7 @@ async function AppShell({ children }) {
   // Préférence d'affichage seulement (menu replié ou non), sans incidence sur les droits.
   const collapsed = (await cookies()).get("ccaimag_sidebar")?.value === "collapsed";
   return (
-    <AppFrame navigation={visibleNavigation(ctx.permissions)} user={user} initialCollapsed={collapsed} demo={isDemoMode()}>
+    <AppFrame navigation={visibleNavigation(ctx.permissions)} user={user} initialCollapsed={collapsed} demo={isDemoMode()} searchCompanies={can(ctx, "memberships.manage") && !can(ctx, "workflow.tasks")}>
       {children}
     </AppFrame>
   );

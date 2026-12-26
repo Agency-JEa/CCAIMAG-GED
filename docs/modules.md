@@ -14,6 +14,8 @@
 | Certificats d'origine | `/certificats`, `/certificats/nouvelle?entreprise=`, fiche, pièces et circuit sur `/documents/[id]` | 6 | Opérationnel (circuit, pièces et champs proposés ; PDF du certificat en attente du modèle officiel) |
 | Administration | `/administration` | 7 | Agents, services, rôles, circuits, paramètres et jours fériés, journal d'audit |
 | Archives et conservation | `/archives` (à verser, archivés, échéances, revues, gels, registre), `/archives/regles`, `/archives/export`, carte Conservation sur `/documents/[id]` | 8 | Opérationnel (durées et sorts finals proposés, à valider par la Chambre) |
+| Adhésions | `/adhesions`, `/adhesions/nouvelle`, `/adhesions/[id]`, `/adhesions/[id]/imprimer`, `/adhesions/bareme` | 10 | Opérationnel (barème et rattachement du poste à confirmer) |
+| Messages aux entreprises | `/messages`, `/messages/nouveau`, `/messages/[id]`, bouton « Écrire » sur les fiches | 10 | WhatsApp opérationnel ; e-mails groupés dès que le domaine d'envoi est réglé |
 | Contrôle de santé | `/sante` (public) | 9 | 200 si application, authentification et API répondent, 503 sinon |
 
 Lecture du texte des fichiers : programme local `npm run extraction` (voir `docs/deployment.md`). La recherche de la GED trouve aussi les mots du texte, pour qui peut lire le fichier.

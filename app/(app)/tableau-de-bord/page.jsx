@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BarList, ColumnChart } from "@/components/dashboard/Charts";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
+import { MembershipHome } from "@/components/memberships/MembershipHome";
 import { AccessDenied } from "@/components/layout/AccessDenied";
 import { Icon } from "@/components/layout/Icon";
 import { Badge } from "@/components/ui/Badge";
@@ -47,6 +48,10 @@ async function Content({ searchParams }) {
   const ctx = await requireUser();
   if (!can(ctx, "dashboard.view")) return <AccessDenied />;
   const global = can(ctx, "dashboard.global");
+  // Poste dédié aux adhésions (ni circuits, ni pilotage) : son propre accueil.
+  if (can(ctx, "memberships.manage") && !global && !can(ctx, "workflow.tasks")) {
+    return <MembershipHome firstName={ctx.profile.full_name.split(" ")[0]} canImport={can(ctx, "companies.import")} />;
+  }
   const params = await searchParams;
   const filters = parseDashboardFilters(params, global);
   const tasksAllowed = can(ctx, "workflow.tasks");

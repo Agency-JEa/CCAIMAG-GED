@@ -13,7 +13,7 @@ const SIZES = {
 
 export function buttonClasses({ variant = "primary", size = "md", className = "" } = {}) {
   return [
-    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors select-none",
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors select-none",
     "disabled:cursor-not-allowed",
     VARIANTS[variant],
     SIZES[size],

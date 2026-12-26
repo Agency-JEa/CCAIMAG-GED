@@ -98,7 +98,7 @@ begin
      'Boulevard du Bord de mer', 'Port-Gentil', 'OGM', '+241 01 00 00 02', 'info@comptoir.demo', 'Marie Ella', null, null, null),
     ('CONS-DEMO-0003', 'Ferme Woleu Démo', null, 'EI', 'AGR', '2019-05-20', '2019-07-03', null,
      'Route d''Oyem', 'Bitam', 'WNT', '+241 01 00 00 03', null, 'Jean Obiang', null, null, null),
-    ('CONS-DEMO-0004', 'Minéraux de l''Est Démo SAS', 'MED', 'SAS', 'MIN', '2008-11-30', '2009-02-15', 'DEMO-NIF-0004',
+    ('CONS-DEMO-0004', 'Minéraux de l''Est Démo SAS', 'MED', 'SAS', 'IND', '2008-11-30', '2009-02-15', 'DEMO-NIF-0004',
      'Quartier Potos', 'Moanda', 'HOG', '+241 01 00 00 04', 'direction@med.demo', 'Claire Mboumba', 'Luc Mboumba', '+241 01 00 00 14', null),
     ('CONS-DEMO-0005', 'Atelier Bois Sculpté Démo', null, 'EI', 'ART', '2021-01-10', '2021-03-22', null,
      'Marché du Mont-Bouët', 'Libreville', 'EST', null, null, 'Rose Nzamba', null, null, null),

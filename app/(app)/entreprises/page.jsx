@@ -14,7 +14,7 @@ import { can, requireUser } from "@/lib/auth/session";
 import { getCompanyReferences, listCompanies, PAGE_SIZE, parseCompanyFilters } from "@/lib/data/companies";
 import { formatShortDateTime } from "@/lib/utils/format";
 
-export const metadata = { title: "Entreprises ressortissantes" };
+export const metadata = { title: "Base des entreprises" };
 
 function filterParams(filters) {
   const p = new URLSearchParams();
@@ -22,6 +22,7 @@ function filterParams(filters) {
   if (filters.status) p.set("statut", filters.status);
   if (filters.sector) p.set("secteur", filters.sector);
   if (filters.province) p.set("province", filters.province);
+  if (filters.category) p.set("categorie", filters.category);
   if (filters.activity) p.set("activite", filters.activity);
   return p;
 }
@@ -33,15 +34,15 @@ async function Content({ searchParams }) {
   const [params, refs] = await Promise.all([searchParams, getCompanyReferences()]);
   const filters = parseCompanyFilters(params, refs);
   const { rows, total } = await listCompanies(filters);
-  const filtered = Boolean(filters.q || filters.status || filters.sector || filters.province || filters.activity);
+  const filtered = Boolean(filters.q || filters.status || filters.sector || filters.province || filters.category || filters.activity);
   const qs = filterParams(filters);
 
   return (
     <>
       <PageHeader
-        title="Entreprises ressortissantes"
+        title="Base des entreprises"
         count={total}
-        description="Référentiel consulaire : une fiche par entreprise, identifiée par son numéro consulaire."
+        description="Une fiche par entreprise ressortissante, identifiée par son numéro consulaire."
         actions={
           <>
             {can(ctx, "companies.import") && (
@@ -51,10 +52,26 @@ async function Content({ searchParams }) {
               </Link>
             )}
             {can(ctx, "companies.export") && total > 0 && (
-              <a href={`/entreprises/export${qs.size ? `?${qs}` : ""}`} className={buttonClasses({ variant: "secondary" })} download title="Exporter la liste affichée en CSV" aria-label="Exporter">
-                <Icon name="download" className="h-4 w-4" />
-                <span className="hidden sm:inline">Exporter</span>
-              </a>
+              <>
+                <a href={`/entreprises/export?${new URLSearchParams([...qs, ["format", "excel"]])}`} className={buttonClasses({ variant: "secondary" })} download title="Exporter la liste affichée dans le classeur de la Chambre (une feuille par section)" aria-label="Exporter en Excel">
+                  <Icon name="download" className="h-4 w-4" />
+                  <span className="hidden sm:inline">Excel</span>
+                </a>
+                <a href={`/entreprises/export${qs.size ? `?${qs}` : ""}`} className={buttonClasses({ variant: "ghost" })} download title="Exporter la liste affichée en CSV">
+                  CSV
+                </a>
+              </>
+            )}
+            {can(ctx, "companies.message") && total > 0 && (
+              <Link
+                href={`/messages/nouveau?${new URLSearchParams(Object.entries({ secteur: filters.sector, categorie: filters.category, province: filters.province }).filter(([, v]) => v))}`}
+                className={buttonClasses({ variant: "secondary" })}
+                title="Écrire par e-mail aux entreprises de cette section, catégorie ou province"
+                aria-label="Écrire à ces entreprises"
+              >
+                <Icon name="mail" className="h-4 w-4" />
+                <span className="hidden xl:inline">Écrire</span>
+              </Link>
             )}
             {can(ctx, "companies.write") && (
               <Link href="/entreprises/nouvelle" className={buttonClasses()}>
@@ -66,7 +83,7 @@ async function Content({ searchParams }) {
         }
       />
 
-      <CompanyFilters sectors={refs.sectors} provinces={refs.provinces} activities={refs.activities} />
+      <CompanyFilters sectors={refs.sectors} provinces={refs.provinces} categories={refs.categories} />
 
       {total === 0 ? (
         filtered ? (
@@ -111,7 +128,7 @@ async function Content({ searchParams }) {
 
           <div className="hidden md:block">
             <Table
-              caption="Entreprises ressortissantes"
+              caption="Base des entreprises"
               rowKey={(c) => c.id}
               rows={rows}
               columns={[
@@ -128,9 +145,17 @@ async function Content({ searchParams }) {
                 { key: "consular_number", header: "N° consulaire", className: "whitespace-nowrap tabular-nums text-muted" },
                 {
                   key: "sector",
-                  header: "Secteur",
+                  header: "Section et catégorie",
                   className: "hidden lg:table-cell",
-                  render: (c) => refs.labels.sectors[c.sector_code] ?? <span className="text-muted">Non renseigné</span>,
+                  render: (c) =>
+                    c.sector_code ? (
+                      <>
+                        {refs.labels.sectors[c.sector_code]}
+                        <span className="block text-xs text-muted">{refs.labels.categories[c.category_code] ?? "Catégorie à préciser"}</span>
+                      </>
+                    ) : (
+                      <span className="text-muted">Non renseignée</span>
+                    ),
                 },
                 {
                   key: "place",

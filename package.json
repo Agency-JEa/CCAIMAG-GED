@@ -16,7 +16,9 @@
     "ocr:image": "docker build -t ccaimag-ocr docker/ocr",
     "sauvegarde": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/sauvegarde.mjs",
     "restauration:test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/test-restauration.mjs",
+    "demo:site": "node scripts/demo-site.mjs",
     "demo:local": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/demo-charger.mjs --local",
+    "demo:en-ligne": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.demo-en-ligne.local scripts/demo-en-ligne.mjs",
     "demo:charger": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.demo.local scripts/demo-charger.mjs"
   },
   "dependencies": {

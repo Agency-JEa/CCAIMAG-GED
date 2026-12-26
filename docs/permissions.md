@@ -58,6 +58,9 @@ Les rôles sont lus en base, jamais dans `user_metadata`.
 | `public.company_history` (phase 3) | `audit_logs` n'est lisible qu'avec `audit.read` ; l'historique d'une fiche doit l'être avec `companies.read` | Vérifie `companies.read`, ne renvoie que les lignes de la fiche et de ses sous-tables |
 | `public.save_import_simulation` (phase 3) | Seul chemin vers l'état « simulé » : les lignes ne sont plus modifiables par l'API | Vérifie `companies.import`, lot encore modifiable, simulation complète, statistiques recalculées |
 | `public.apply_company_import`, `rollback_company_import` (phase 3) | Créent des fiches avec leur provenance (`import_batch_id`) et peuvent retirer les fiches d'un lot : deux choses interdites aux agents par l'API | Vérifient `companies.import` et `companies.write` (et `companies.status` pour un statut autre qu'actif), une mise à jour doit viser la fiche du même numéro ou NIF, ne traitent que les lignes du lot, colonnes limitées à `private.import_columns()`, jamais le numéro ni le statut d'une fiche existante, nom de colonne échappé (`%I`), retouches postérieures conservées |
+| `private.guard_scans_company` (phase 10) | Le contrôle doit voir tous les scans du dossier, même ceux que l'agent ne voit pas | Déclencheur non appelable, lecture seule, `search_path = ''` |
+| `private.link_scans_to_company` (phase 10) | À l'enregistrement, les scans du dossier rejoignent la fiche ; l'agent n'a pas à pouvoir modifier des documents pour cela | Déclencheur non appelable, documents du dossier sans entreprise seulement, `search_path = ''` |
+| `private.guard_company_membership` (phase 10) | Un agent qui modifie une fiche sans gérer les adhésions ne voit pas les dossiers, le contrôle doit les voir | Déclencheur non appelable, lecture seule, `search_path = ''`, ne fait qu'accepter ou refuser |
 | `private.is_active_user`, `has_permission`, `holds_role` | Appelées par les politiques RLS : sans elles, lire `user_roles` depuis une politique redéclenche sa propre RLS (récursion, lenteur) | `search_path = ''`, schéma non exposé, `execute` révoqué pour `public` et `anon`, travaillent uniquement sur `auth.uid()` sans paramètre d'utilisateur |
 
 ## Matrice initiale
@@ -207,6 +210,16 @@ Règles (vérifiées par la base) :
 Fonctions SECURITY DEFINER ajoutées, chacune vérifie le droit de l'appelant : `archive_documents`, `decide_retention_review`, `confirm_destruction`, `record_sae_export`, `private.guard_legal_hold`, `private.document_retention`, `private.retention_rule_for`, `private.can_archive_action`, `private.can_destroy`. `private.open_due_reviews` et `private.log_archive_event` : `execute` retiré aux rôles de l'API (tâche planifiée et appels internes). `destruction_targets` (réserve l'élimination puis liste les fichiers), `private.guard_retention_review` et `private.user_can_archive` (tâche planifiée, aucun rôle de l'API) ont été ajoutées par la relecture. `retention_schedule` et `document_retention` (public) sont en INVOKER.
 
 Clé secrète côté serveur, deux usages seulement : effacer du stockage les fichiers que `destruction_targets` a listés sous l'identité de l'agent (puis `confirm_destruction` constate leur absence), et lire les fichiers d'un export SAE après que `record_sae_export` a vérifié, pour chaque document, la gestion des archives et la lecture du fichier. Le programme local de lecture du texte l'utilise aussi, avec des droits limités aux colonnes nécessaires.
+
+## Phase 10 : adhésions et messages
+
+| Permission | Effet |
+|---|---|
+| `memberships.manage` | Saisir, enregistrer et annuler les dossiers d'adhésion, suivre pièces et paiements |
+| `memberships.fees` | Modifier le barème |
+| `companies.message` | Écrire aux entreprises (envois groupés et messages individuels), lire l'historique |
+
+Le rôle `gestion_adhesions` est une proposition : l'intitulé du poste et son rattachement restent à confirmer. Seul l'auteur d'un envoi groupé le fait avancer.
 
 ## Tests
 

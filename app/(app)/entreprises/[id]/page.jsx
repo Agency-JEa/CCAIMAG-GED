@@ -7,6 +7,7 @@ import { ActivitiesPanel, ContactsPanel, MembershipsPanel } from "@/components/c
 import { StatusBadge } from "@/components/companies/StatusBadge";
 import { StatusChange } from "@/components/companies/StatusChange";
 import { TabsScroller } from "@/components/companies/TabsScroller";
+import { WriteButton } from "@/components/messages/WriteButton";
 import { Alert } from "@/components/ui/Alert";
 import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -17,7 +18,7 @@ import { COMPANY_STATUSES, FIELD_LABELS, MEMBERSHIP_STATUSES } from "@/lib/compa
 import { getCompany, getCompanyHistory, getCompanyReferences } from "@/lib/data/companies";
 import { getDocumentReferences, listCompanyDocuments } from "@/lib/data/documents";
 import { ConfidentialityBadge, DocumentStatusBadge } from "@/components/documents/DocumentBadges";
-import { formatDate, formatDateTime } from "@/lib/utils/format";
+import { formatAmount, formatDate, formatDateTime } from "@/lib/utils/format";
 
 export const metadata = { title: "Fiche entreprise" };
 
@@ -59,8 +60,13 @@ function IdentityTab({ company, refs }) {
             <Item label="Raison sociale" wide>{company.legal_name}</Item>
             <Item label="Nom commercial">{company.trade_name}</Item>
             <Item label="Forme juridique">{L.legalForms[company.legal_form_code]}</Item>
-            <Item label="Secteur d'activité">{L.sectors[company.sector_code]}</Item>
+            <Item label="Section">{L.sectors[company.sector_code]}</Item>
+            <Item label="Catégorie">{L.categories[company.category_code]}</Item>
+            <Item label="Activité">{company.activity_label}</Item>
             <Item label="NIF">{company.tax_id}</Item>
+            <Item label="N° RCCM">{company.rccm_number}</Item>
+            <Item label="N° CNSS">{company.cnss_number}</Item>
+            <Item label="N° statistique">{company.statistical_number}</Item>
             <Item label="Date de création">{formatDate(company.founded_on)}</Item>
             <Item label="Inscription à la Chambre">{formatDate(company.registered_on)}</Item>
           </dl>
@@ -77,6 +83,8 @@ function IdentityTab({ company, refs }) {
                 </a>
               )}
             </Item>
+            <Item label="WhatsApp">{company.whatsapp}</Item>
+            <Item label="E-mails groupés">{company.mailing_opt_out ? "Ne souhaite plus en recevoir" : "Accepte"}</Item>
             <Item label="E-mail">
               {company.email && (
                 <a href={`mailto:${company.email}`} className="break-all hover:text-brand-700">
@@ -88,10 +96,24 @@ function IdentityTab({ company, refs }) {
         </Card>
         <Card title="Représentant et responsable">
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <Item label="Représentant légal" wide>{company.legal_representative}</Item>
+            <Item label="Mandataire (représentant légal)">
+              {[company.legal_representative, { F: "Femme", M: "Homme" }[company.representative_gender]].filter(Boolean).join(", ")}
+            </Item>
+            <Item label="Nationalité">{company.nationality}</Item>
             <Item label="Responsable à contacter">{company.manager_name}</Item>
             <Item label="Téléphone du responsable">{company.manager_phone}</Item>
             <Item label="E-mail du responsable">{company.manager_email}</Item>
+          </dl>
+        </Card>
+        <Card title="Effectifs, chiffre d'affaires et filiales">
+          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            <Item label="Employés">
+              {[company.employees_men != null && `${company.employees_men} hommes`, company.employees_women != null && `${company.employees_women} femmes`].filter(Boolean).join(", ")}
+            </Item>
+            <Item label="Chiffre d'affaires national">{formatAmount(company.revenue_national)}</Item>
+            <Item label="Chiffre d'affaires international">{formatAmount(company.revenue_international)}</Item>
+            <Item label="Filiale internationale">{company.branch_international}</Item>
+            <Item label="Filiale régionale">{company.branch_regional}</Item>
           </dl>
         </Card>
         {company.notes && (
@@ -132,10 +154,11 @@ function displayValue(key, value, refs) {
   const L = refs.labels;
   if (key === "legal_form_code") return L.legalForms[value] ?? value;
   if (key === "sector_code") return L.sectors[value] ?? value;
+  if (key === "category_code") return L.categories[value] ?? value;
   if (key === "province_code") return L.provinces[value] ?? value;
   if (key === "activity_code") return L.activities[value] ?? value;
   if (key === "status") return COMPANY_STATUSES[value]?.label ?? MEMBERSHIP_STATUSES[value]?.label ?? value;
-  if (key === "founded_on" || key === "registered_on" || key === "paid_on") return formatDate(value);
+  if (key === "founded_on" || key === "registered_on" || key === "paid_on" || key.endsWith("_date")) return formatDate(value);
   if (typeof value === "boolean") return value ? "oui" : "non";
   return String(value);
 }
@@ -343,7 +366,7 @@ async function Content({ params, searchParams }) {
             )}
           </p>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 flex-wrap gap-2">
           {can(ctx, "companies.status") && <StatusChange companyId={company.id} current={company.status} today={today} />}
           {can(ctx, "certificates.instruct") && can(ctx, "documents.create") && (
             <Link
@@ -353,6 +376,18 @@ async function Content({ params, searchParams }) {
             >
               <Icon name="certificate" className="h-4 w-4" />
               Certificat d&apos;origine
+            </Link>
+          )}
+          {can(ctx, "companies.message") && (
+            <WriteButton
+              company={{ id: company.id, legal_name: company.legal_name, legal_representative: company.legal_representative, phone: company.phone, whatsapp: company.whatsapp, email: company.email }}
+              year={Number(today.slice(0, 4))}
+            />
+          )}
+          {can(ctx, "memberships.manage") && company.status === "active" && (
+            <Link href={`/adhesions/nouvelle?entreprise=${company.id}`} className={buttonClasses({ variant: "secondary" })} title="Ouvrir le dossier d'adhésion de l'année, déjà prérempli">
+              <Icon name="list" className="h-4 w-4" />
+              Réinscrire
             </Link>
           )}
           {canWrite && (

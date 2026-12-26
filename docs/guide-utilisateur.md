@@ -32,9 +32,23 @@ Les chiffres utiles à votre profil : vos tâches en attente, les courriers du j
 - **Nouvelle version** : déposez-la depuis la fiche ; les versions précédentes restent consultables.
 - Un document confidentiel n'est visible que des personnes habilitées à ce niveau, quel que soit leur rôle.
 
-## Entreprises ressortissantes
+## Adhésions
 
-Le fichier consulaire : recherche, fiche de l'entreprise (contacts, activités, adhésions, documents), création, export. **Import du fichier consulaire** : déposez un fichier Excel (.xlsx) ou CSV ; un rapport montre les lignes acceptées et refusées avant validation. L'ancien format .xls n'est pas lu : enregistrez-le en .xlsx depuis Excel.
+1. **Nouvelle adhésion** : tapez le nom. Si l'entreprise existe déjà, même écrite autrement, choisissez-la : c'est une réinscription.
+2. Recopiez le formulaire papier, dans le même ordre. Le montant se calcule seul. **Mettre en attente** garde un dossier incomplet.
+3. **Joindre un scan** : à côté de chaque pièce, choisissez le PDF ou la photo. La pièce se coche toute seule ; les fichiers partent quand vous enregistrez. Une pièce apportée plus tard se joint depuis le dossier.
+4. **Enregistrer l'adhésion** met à jour la base des entreprises. Plus rien à recopier dans Excel.
+5. **À renouveler** et **Fiches à compléter** montrent qui relancer.
+
+## Messages aux entreprises
+
+- **Écrire**, sur une entreprise : le message est déjà rédigé, WhatsApp s'ouvre, vous l'envoyez. Le numéro doit être un mobile à 9 chiffres (077 12 34 56).
+- **Nouvel envoi groupé** : choisissez la section, la catégorie, la province ou les cotisations non réglées, relisez l'aperçu, envoyez. Gardez la page ouverte jusqu'à la fin.
+- Une entreprise répond STOP : ouvrez sa fiche, « Modifier », puis « Ne souhaite plus en recevoir ».
+
+## Base des entreprises
+
+Le fichier consulaire : recherche, fiche de l'entreprise (contacts, activités, adhésions, documents), création, export. **Excel** : télécharge la base au format du classeur de la Chambre. **Importer** : déposez ce classeur, un autre fichier Excel (.xlsx) ou un CSV ; un rapport montre les lignes acceptées et refusées avant validation. L'ancien format .xls n'est pas lu : enregistrez-le en .xlsx depuis Excel.
 
 ## Certificats d'origine
 

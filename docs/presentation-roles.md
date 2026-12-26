@@ -45,7 +45,8 @@ Avant de détailler chaque rôle, trois principes simples expliquent pourquoi de
 | 6 | **Référent documentaire** | `referent@ccaimag.test` (Fanny Obame) | MGSI | 2 — Restreint | Organise la mémoire de la Chambre : plan de classement, règles de conservation, versement, gels, exports SAE. **Voit les fiches, pas les fichiers courants.** |
 | 7 | **Responsable du fichier consulaire** | `resp.consulaire@ccaimag.test` (Irène Koumba) | RESS | 2 — Restreint | Pilote le référentiel des entreprises : création, mise à jour, suspension/radiation/réactivation, import Excel/CSV, export CSV et documents de son service. |
 | 8 | **Agent du fichier consulaire** | `consulaire@ccaimag.test` (Hervé Mintsa) | RESS | 2 — Restreint | Met à jour le fichier des entreprises ressortissantes (création/modification des fiches) et dépose les documents de son service. |
-| 9 | **Compte désactivé (inactif)** | `inactif@ccaimag.test` (Gaston Ella) | FORM | 0 (effective) | Ancien agent : connexion refusée, aucune permission, aucune donnée accessible. |
+| 9 | **Base de données et adhésions** | démonstration en ligne : `marie.ovangue@ccaimag.test` (Marie J. M’Peindagha Ovangue) | RESS | 2 : Restreint | Enregistre les formulaires d'adhésion, suit pièces, paiements et renouvellements, tient la base des entreprises, écrit aux entreprises (WhatsApp, e-mail). |
+| 10 | **Compte désactivé (inactif)** | `inactif@ccaimag.test` (Gaston Ella) | FORM | 0 (effective) | Ancien agent : connexion refusée, aucune permission, aucune donnée accessible. |
 
 *Note : dans l'environnement local de démonstration, le mot de passe commun des comptes de test est défini dans [seed.sql](file:///Users/user/Documents/dev/ccaimag-ged/supabase/seed.sql).*
 

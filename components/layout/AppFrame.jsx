@@ -68,7 +68,7 @@ function NavList({ groups, pathname, collapsed }) {
 // Cadre de l'application, sur le modèle des références : barre latérale claire posée sur un
 // fond gris, contenu dans un grand panneau blanc arrondi, fil d'Ariane en tête du panneau.
 // Ne reçoit que des données déjà filtrées par le serveur.
-export function AppFrame({ navigation, user, initialCollapsed, demo = false, children }) {
+export function AppFrame({ navigation, user, initialCollapsed, demo = false, searchCompanies = false, children }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   // Le tiroir mobile n'est ouvert que pour la page où on l'a ouvert.
@@ -152,14 +152,14 @@ export function AppFrame({ navigation, user, initialCollapsed, demo = false, chi
             </ol>
           </nav>
 
-          <form action="/documents" role="search" className="relative hidden w-64 md:block xl:w-80">
+          <form action={searchCompanies ? "/entreprises" : "/documents"} role="search" className="relative hidden w-64 md:block xl:w-80">
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-800 dark:text-brand-700" />
             <input
               type="search"
               name="q"
-              placeholder="Rechercher un document"
-              aria-label="Rechercher dans les documents (titre, numéro, contenu du fichier)"
-              title="Titre, numéro d'enregistrement, expéditeur ou texte du fichier"
+              placeholder={searchCompanies ? "Rechercher une entreprise" : "Rechercher un document"}
+              aria-label={searchCompanies ? "Rechercher une entreprise" : "Rechercher dans les documents (titre, numéro, contenu du fichier)"}
+              title={searchCompanies ? "Nom, numéro consulaire, NIF, mandataire, ville" : "Titre, numéro d'enregistrement, expéditeur ou texte du fichier"}
               className="h-9 w-full rounded-lg border border-white/80 bg-white pl-9 pr-3 text-sm text-ink placeholder:text-muted shadow-xs transition-colors focus:border-white focus:outline-none focus:ring-2 focus:ring-white/60 dark:border-brand-300 dark:bg-panel dark:focus:ring-brand-400"
             />
           </form>

@@ -1,6 +1,6 @@
 # État du projet CCAIMAG GED
 
-Mis à jour le 19/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
+Mis à jour le 26/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
 
 ## Phases
 
@@ -16,6 +16,7 @@ Mis à jour le 19/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
 | 7. Administration et tableau de bord | Terminée, validée |
 | 8. Archives, conservation, texte des fichiers | Terminée, validée |
 | 9. Préparation de la mise en ligne | Terminée, validée |
+| 10. Adhésions, base des entreprises, messages | Terminée, validée |
 
 ## Opérationnel
 
@@ -102,10 +103,18 @@ Mis à jour le 19/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
 - Relecture de sécurité faite : 1 point moyen, 1 faible ; corrigés.
 - 323 tests pgTAP, 13 tests unitaires, build de production propre, écrans vérifiés à 1440 px en clair et en sombre.
 
+## Démonstration en ligne : prête à publier
+
+- Guide pas à pas : `docs/demonstration.md`. Un seul compte ouvert, remise à zéro de nuit, préparation de la base par `npm run demo:en-ligne`.
+- Répétée en local sur une base jetable réglée comme un projet en ligne. Pas encore essayée sur Supabase et Vercel.
+
 ## En attente de décisions de la Chambre
 
+- **Scans d'adhésion** : classés en « Restreint » (pièces d'identité), durée de conservation à fixer.
+- **Adhésions** : intitulé exact et rattachement du poste, critère d'une entreprise « nationale », tarif SARLU inférieur à l'entreprise individuelle, tranche de chiffre d'affaires manquante entre 1 et 1,5 milliard, effectifs étrangers absents du classeur.
+- **E-mails groupés** : domaine d'envoi officiel de la Chambre et compte Resend.
+- **WhatsApp** : numéro officiel, puis API payante de Meta seulement si des envois automatiques ou groupés sont voulus.
 - Niveaux de confidentialité définitifs (question 6), format des numéros (question 2), rôles soumis à la double authentification obligatoire (question 9).
-- **Fichier consulaire réel** (question 1) : les champs de la fiche et la correspondance automatique de l'import restent une proposition tant qu'il n'est pas fourni (en-têtes et quelques lignes anonymisées suffisent).
 - Format du numéro consulaire pour les nouvelles entreprises (question 3) : `CONS-AAAA-NNNNNN` provisoire.
 - GED : plan de classement, 19 types, leurs champs obligatoires et niveaux par défaut, attribution des droits documentaires aux rôles (proposition).
 - Circuits du courrier (étapes, rôles, délais), qui peut annoter, viser et signer ; ordre et titulaires des étapes restent fixés avec la Chambre (seuls libellés et délais se règlent à l'écran). Jours fériés mobiles à saisir chaque année dans Paramètres.

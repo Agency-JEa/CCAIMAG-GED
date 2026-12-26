@@ -53,7 +53,7 @@ export default function AuthLayout({ children }) {
         </div>
 
         <div className="flex flex-1 items-center justify-center py-6">
-          <div className={`w-full ${demo ? "max-w-[580px]" : "max-w-[400px]"}`}>
+          <div className="w-full max-w-[400px]">
             <Image
               src="/marque/logo-ccaimag.png"
               alt="Chambre de Commerce, d'Agriculture, d'Industrie, des Mines et de l'Artisanat du Gabon"
