@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AccessDenied } from "@/components/layout/AccessDenied";
+import { ImageFrame, PdfFrame } from "@/components/documents/FileFrame";
 import { Icon } from "@/components/layout/Icon";
 import { ConfidentialityBadge, DocumentStatusBadge } from "@/components/documents/DocumentBadges";
 import { AbandonDraftButton, RelationsPanel, VersionUpload } from "@/components/documents/DocumentPanels";
@@ -182,9 +183,8 @@ function Preview({ doc, version, allowed }) {
             <span className="block truncate text-xs text-muted">{version.original_filename}</span>
           </span>
         </a>
-        <iframe
+        <PdfFrame
           src={src}
-          loading="lazy"
           title={`Aperçu de ${doc.title}`}
           className="hidden h-[75vh] min-h-[28rem] w-full rounded-xl border border-line bg-surface md:block"
         />
@@ -194,8 +194,7 @@ function Preview({ doc, version, allowed }) {
   if (kind === "image") {
     return (
       <div className="flex justify-center rounded-xl border border-line bg-surface p-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={`Aperçu de ${doc.title}`} className="max-h-[75vh] w-auto rounded-lg" />
+        <ImageFrame src={src} alt={`Aperçu de ${doc.title}`} className="max-h-[75vh] w-auto rounded-lg" />
       </div>
     );
   }

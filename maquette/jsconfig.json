@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/maquette/identifiants": ["./identifiants.js"],
+      "@/maquette/*": ["./maquette/*"],
+      "@/remplace/*": ["./remplace/*"],
+      "@/*": ["./genere/*"]
+    }
+  }
+}

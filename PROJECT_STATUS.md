@@ -103,7 +103,11 @@ Mis à jour le 26/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
 - Relecture de sécurité faite : 1 point moyen, 1 faible ; corrigés.
 - 323 tests pgTAP, 13 tests unitaires, build de production propre, écrans vérifiés à 1440 px en clair et en sombre.
 
-## Démonstration en ligne : prête à publier
+## Maquette sans base : prête à publier
+
+- `maquette/`, `npm run maquette:build`, publiée par `vercel.json`. Données dans le navigateur, guide dans `docs/demonstration.md`. Parcours vérifié à l'écran le 2026-12-27 (1440 px, mobile, clair et sombre).
+
+## Démonstration en ligne avec Supabase : en réserve
 
 - Guide pas à pas : `docs/demonstration.md`. Un seul compte ouvert, remise à zéro de nuit, préparation de la base par `npm run demo:en-ligne`.
 - Répétée en local sur une base jetable réglée comme un projet en ligne. Pas encore essayée sur Supabase et Vercel.

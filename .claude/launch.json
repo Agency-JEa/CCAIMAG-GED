@@ -18,6 +18,15 @@
         "demo:site"
       ],
       "port": 3012
+    },
+    {
+      "name": "ccaimag-maquette",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "maquette:voir"
+      ],
+      "port": 3014
     }
   ]
 }

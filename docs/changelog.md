@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 2026-12-27 : Maquette sans base de données
+
+- `maquette/` : site statique avec les vrais écrans du poste « Base de données et adhésions ». Les données fictives restent dans le navigateur (IndexedDB), aucune connexion à une base ni à un serveur. Règles de la base reprises en JavaScript : numéros, doublons, cotisations, paiement, import et annulation, envoi groupé.
+- WhatsApp et e-mail vers une entreprise : écran de simulation, rien ne part.
+- `vercel.json` publie la maquette. La version Supabase reste décrite dans `docs/demonstration.md`.
+- Correction : entre minuit et 1 h (heure de Libreville), la date du jour était refusée (« Date hors période plausible ») et les noms de fichiers exportés portaient la veille. Contrôles faits à l'heure de Libreville.
+- Aperçu des fichiers dans un composant à part (`components/documents/FileFrame.jsx`).
+- Tests : `tests/maquette.test.mjs`.
+
 ## 2026-12-26 : Démonstration en ligne
 
 - Page de connexion : formulaire simple, sans liste de profils. Un seul compte ouvert, avec des identifiants fictifs ; les comptes en un clic et le code d'accès sont retirés.

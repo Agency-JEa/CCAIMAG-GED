@@ -237,7 +237,7 @@ export function MetadataFields({
         </div>
         <Field id="document_date" label={`Date du document${star("document_date")}`} error={errors.document_date}>
           {(a) => (
-            <input {...a} type="date" name="document_date" defaultValue={values.document_date ?? ""} max={new Date().toISOString().slice(0, 10)} className={inputClasses} />
+            <input {...a} type="date" name="document_date" defaultValue={values.document_date ?? ""} max={new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Libreville" }).format(new Date())} className={inputClasses} />
           )}
         </Field>
         <div className="hidden sm:block" />

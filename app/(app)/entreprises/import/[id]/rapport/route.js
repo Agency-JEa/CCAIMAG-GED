@@ -29,7 +29,7 @@ export async function GET(_request, { params }) {
       (r.messages ?? []).join(" | "),
     ]),
   );
-  const day = new Date().toISOString().slice(0, 10);
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Libreville" }).format(new Date());
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

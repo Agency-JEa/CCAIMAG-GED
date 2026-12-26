@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
-  "regions": ["cdg1"],
-  "crons": [{ "path": "/api/demo/reinitialiser", "schedule": "0 2 * * *" }]
+  "framework": null,
+  "buildCommand": "npm run maquette:build",
+  "outputDirectory": "maquette/out",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }

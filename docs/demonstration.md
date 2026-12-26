@@ -1,5 +1,36 @@
 # Démonstration en ligne
 
+## La maquette (version publiée)
+
+Site statique, sans base de données ni serveur : les vrais écrans du poste « Base de données et adhésions », avec des données fictives gardées dans le navigateur de la personne (IndexedDB). Chaque navigateur a sa propre copie ; rien ne part sur Internet.
+
+- Connexion : `marie.ovangue@ccaimag.test`, mot de passe dans `maquette/identifiants.js`. Identifiants fictifs, ils ne protègent rien.
+- Tout fonctionne : adhésion (brouillon, enregistrement, scans, paiement, impression, abandon, réinscription), fiches, contacts, activités, import Excel avec simulation et annulation, exports Excel et CSV, envoi groupé simulé, WhatsApp et e-mail simulés (écran « Envoyer », rien ne part), dépôt et aperçu de documents.
+- Bouton « Réinitialiser » dans le bandeau : retour aux données de départ, dates ramenées au jour même.
+- Les autres postes (courrier, archives, certificats, administration) ne sont pas dans la maquette.
+
+### Construire et voir en local
+
+```bash
+npm run maquette:build
+```
+
+```bash
+npm run maquette:voir
+```
+
+Puis http://localhost:3014. `maquette/preparer.mjs` copie les écrans de l'application dans `maquette/genere/` (ignoré par Git) et y remplace ce qui parle au serveur. Les données de départ (`maquette/maquette/donnees.json`, `maquette/public/pieces/`) viennent de la base de démonstration locale :
+
+```bash
+npm run maquette:donnees
+```
+
+### Publier (Vercel)
+
+`vercel.json` construit la maquette : « Add New > Project », choisir le dépôt, « Deploy ». Aucune variable d'environnement.
+
+## Version avec base Supabase (non publiée)
+
 Site publié avec des données fictives, pour le jury puis la Chambre. Rien ici ne sert à la production (voir `exploitation.md`).
 
 ## Ce que voit la personne
@@ -58,7 +89,7 @@ git push -u agence main
 2. Environment Variables : collez tout le contenu de `.env.demo-en-ligne.local`, pour « Production » seulement.
 3. « Deploy ». Si l'adresse obtenue diffère de `NEXT_PUBLIC_SITE_URL`, corrigez la variable et redéployez.
 
-La remise à zéro de nuit est déclarée dans `vercel.json`. Elle se vérifie dans Settings > Cron Jobs.
+Pour cette version, remettre dans `vercel.json` le cadre Next.js et la tâche de nuit : `"framework": "nextjs"`, `"regions": ["cdg1"]`, `"crons": [{ "path": "/api/demo/reinitialiser", "schedule": "0 2 * * *" }]`, sans `buildCommand`, `outputDirectory` ni `rewrites`.
 
 Offre gratuite de Vercel : usage non commercial, et pas de dépôt privé appartenant à une organisation GitHub. Avec un dépôt d'organisation, il faut l'offre Pro, ou placer le dépôt sur un compte personnel.
 

@@ -46,7 +46,7 @@ export async function GET(request) {
   const columns = excel ? [...CLASSEUR_COLUMNS, "sector_code", "category_code", "province_code"] : COLUMNS.map(([k]) => k);
   const rows = await listCompaniesForExport(filters, columns.join(", "));
   const details = { count: rows.length, format: excel ? "excel" : "csv", filters: Object.fromEntries(Object.entries(filters).filter(([k, v]) => v && k !== "page")) };
-  const day = new Date().toISOString().slice(0, 10);
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Libreville" }).format(new Date());
 
   if (excel) {
     const workbook = buildClasseur(rows, refs, { province: refs.labels.provinces[filters.province] ?? "" });
