@@ -17,14 +17,15 @@ export function DemoBanner() {
     return () => window.removeEventListener("maquette-non-enregistre", warn);
   }, []);
 
+  // La bande n'apparaît que si ce navigateur refuse de garder les données.
+  if (!unsaved) return null;
+
   return (
     <div className="flex items-center gap-3 border-b border-warning-line bg-warning-soft px-4 py-1.5 text-[13px] text-warning sm:px-6 lg:rounded-t-2xl">
       <Icon name="alert" className="h-4 w-4 shrink-0" />
       <p className="min-w-0 flex-1 truncate" role="status">
         <span className="font-medium">Maquette</span>
-        <span className={unsaved ? "" : "hidden sm:inline"}>
-          {unsaved ? " · ce navigateur refuse de garder les données : elles seront perdues au prochain chargement." : " · données fictives, gardées dans ce navigateur seulement."}
-        </span>
+        <span> · ce navigateur refuse de garder les données : elles seront perdues au prochain chargement.</span>
       </p>
       <button
         type="button"
