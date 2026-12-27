@@ -10,10 +10,10 @@ import { KINDS, missingPieces } from "@/lib/memberships/form";
 
 function Tile({ icon, label, value, href }) {
   return (
-    <Link href={href} className="block rounded-xl border border-line bg-panel p-5 transition-colors hover:border-brand-200">
-      <span className="flex items-center justify-between">
-        <span className="text-sm text-muted">{label}</span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+    <Link href={href} className="block rounded-xl border border-line bg-panel p-4 transition-colors hover:border-brand-200 sm:p-5">
+      <span className="flex items-start justify-between gap-2">
+        <span className="min-w-0 text-sm text-muted">{label}</span>
+        <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 min-[380px]:flex">
           <Icon name={icon} className="h-4 w-4" />
         </span>
       </span>
@@ -76,7 +76,7 @@ export async function MembershipHome({ firstName, canImport }) {
           </Link>
         }
       />
-      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Tile icon="building" label="Entreprises actives" value={o.companies} href="/entreprises?statut=active" />
         <Tile icon="check" label={`Cotisations réglées ${o.year}`} value={o.paid} href="/adhesions?etat=paid" />
         <Tile icon="clock" label={`À renouveler en ${o.year}`} value={o.renewals} href="/adhesions?vue=renouveler" />

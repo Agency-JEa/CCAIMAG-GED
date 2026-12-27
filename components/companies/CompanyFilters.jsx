@@ -66,7 +66,7 @@ export function CompanyFilters({ sectors, provinces, categories }) {
           className="h-10 w-full rounded-lg border border-line bg-panel pl-9 pr-3 text-base text-ink placeholder:text-muted/70 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 sm:text-sm"
         />
       </div>
-      <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center">
+      <div className="grid gap-2 sm:grid-cols-2 md:flex md:flex-wrap md:items-center">
         {select("statut", "Tous les statuts", [
           { code: "active", label: "Actives" },
           { code: "suspended", label: "Suspendues" },

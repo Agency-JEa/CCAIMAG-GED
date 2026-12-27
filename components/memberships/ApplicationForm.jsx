@@ -499,12 +499,18 @@ function Form({ saved, id: initialId, initial, company, refs, fees, today, files
         <Link href="/adhesions" className={buttonClasses({ variant: "ghost" })}>
           Fermer
         </Link>
-        <Button variant="secondary" onClick={() => submit(false)} disabled={pending || !form.legal_name.trim()} title="Garder la saisie et la terminer plus tard">
-          Mettre en attente
-        </Button>
-        <Button type="submit" disabled={pending}>
-          {pending ? (progress ?? "Enregistrement…") : "Enregistrer l'adhésion"}
-        </Button>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          <Button variant="secondary" className="px-3 sm:px-4" onClick={() => submit(false)} disabled={pending || !form.legal_name.trim()} title="Garder la saisie et la terminer plus tard">
+            Mettre en attente
+          </Button>
+          <Button type="submit" className="px-3 sm:px-4" disabled={pending}>
+            {pending ? (progress ?? "Enregistrement…") : (
+              <>
+                Enregistrer<span className="hidden sm:inline">&nbsp;l&apos;adhésion</span>
+              </>
+            )}
+          </Button>
+        </div>
       </div>
     </form>
   );
