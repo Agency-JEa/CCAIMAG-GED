@@ -3,6 +3,7 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import postgres from "postgres";
+import { nettoyerPieces, reduire } from "./maquette-reduire.mjs";
 
 const url = process.env.DEMO_DB_URL ?? "";
 if (process.env.MODE_DEMO !== "oui" || !/@(127\.0\.0\.1|localhost):/.test(url)) throw new Error("Base de démonstration locale attendue.");
@@ -47,6 +48,7 @@ for (const [name, query] of Object.entries(QUERIES)) {
   }
   tables[name] = rows;
 }
+Object.assign(tables, reduire(tables));
 const counters = Object.fromEntries((await sql`select series_code, year, last_value from private.numbering_counters where series_code in ('ADH', 'CONS', 'DOC')`).map((c) => [`${c.series_code}-${c.year}`, Number(c.last_value)]));
 await sql.end();
 
@@ -59,6 +61,7 @@ for (const v of tables.document_versions) {
   if (error) throw error;
   writeFileSync(`${dir}/${v.id}.pdf`, Buffer.from(await data.arrayBuffer()));
 }
+nettoyerPieces(tables, dir);
 const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Libreville" }).format(new Date());
 writeFileSync("maquette/maquette/donnees.json", `${JSON.stringify({ day, userId: me.id, departmentId: ress.id, counters, tables })}\n`);
 console.log(Object.entries(tables).map(([k, v]) => `${k} ${v.length}`).join(", "));

@@ -6,6 +6,7 @@ import { signIn } from "@/lib/services/auth";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClasses } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export function SignInForm({ next }) {
   const [state, action, pending] = useActionState(signIn, {});
@@ -33,10 +34,9 @@ export function SignInForm({ next }) {
       </Field>
       <Field id="password" label="Mot de passe" error={state.errors?.password}>
         {(a11y) => (
-          <input
+          <PasswordInput
             {...a11y}
             name="password"
-            type="password"
             autoComplete="current-password"
             required
             className={`${inputClasses} h-11`}

@@ -89,7 +89,7 @@ export const fichiers = {
 const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(BASE);
 channel?.unref?.(); // Node (tests) : ne garde pas le programme ouvert.
 // À augmenter quand la forme des données change : les anciennes laissent la place aux données de départ.
-const VERSION = 1;
+const VERSION = 2; // 2 : jeu de départ réduit à 6 entreprises.
 let timer;
 let waiting = Promise.resolve();
 

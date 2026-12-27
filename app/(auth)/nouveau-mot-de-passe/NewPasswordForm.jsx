@@ -5,6 +5,7 @@ import { updatePassword } from "@/lib/services/auth";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClasses } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export function NewPasswordForm() {
   const [state, action, pending] = useActionState(updatePassword, {});
@@ -14,11 +15,11 @@ export function NewPasswordForm() {
       {state.message && <Alert tone="danger">{state.message}</Alert>}
       <Field id="password" label="Nouveau mot de passe" error={state.errors?.password}>
         {(a11y) => (
-          <input {...a11y} name="password" type="password" autoComplete="new-password" required autoFocus className={inputClasses} />
+          <PasswordInput {...a11y} name="password" autoComplete="new-password" required autoFocus className={inputClasses} />
         )}
       </Field>
       <Field id="confirm" label="Confirmer le mot de passe" error={state.errors?.confirm}>
-        {(a11y) => <input {...a11y} name="confirm" type="password" autoComplete="new-password" required className={inputClasses} />}
+        {(a11y) => <PasswordInput {...a11y} name="confirm" autoComplete="new-password" required className={inputClasses} />}
       </Field>
       <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Enregistrement…" : "Enregistrer et continuer"}

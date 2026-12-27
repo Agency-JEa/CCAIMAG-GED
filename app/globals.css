@@ -152,6 +152,12 @@ body {
     color: var(--color-ink);
   }
 
+  /* Edge ajoute son propre œil : l'application a déjà le sien. */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
+
   input[type="text"],
   input[type="email"],
   input[type="password"],

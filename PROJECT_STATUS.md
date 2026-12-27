@@ -105,7 +105,7 @@ Mis à jour le 26/12/2026. Tout tourne en local (Docker), rien n'est en ligne.
 
 ## Maquette sans base : prête à publier
 
-- `maquette/`, `npm run maquette:build`, publiée par `vercel.json`. Données dans le navigateur, guide dans `docs/demonstration.md`. Parcours vérifié à l'écran le 2026-12-27 (1440 px, mobile, clair et sombre).
+- `maquette/`, `npm run maquette:build`, publiée par `vercel.json`. Données dans le navigateur, guide dans `docs/demonstration.md`. Parcours vérifié à l'écran le 2026-12-27 (1440 px, mobile, clair et sombre). Jeu de départ réduit à 6 entreprises, 3 dossiers et 5 documents (`scripts/maquette-reduire.mjs`) pour que les ajouts des essais se voient.
 
 ## Démonstration en ligne avec Supabase : en réserve
 
